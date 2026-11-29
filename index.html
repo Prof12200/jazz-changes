@@ -9,123 +9,135 @@
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: precise and didactic, like a good harmony notebook
-   IDEA: a Real Book lead sheet marked up by the teacher in red pencil
-   PICTURE: bar cards with handwritten chord symbols, degrees in red underneath
-   COLOUR and TYPE: white paper, black ink, red pencil; Source Serif 4 for symbols and degrees, Inter for the rest
-   LAYOUT: header with levels and "whole tune"; each level its own page; single column below 900px */
-:root{color-scheme:light dark;--bg:light-dark(#fdfdfb,#141414);--paper:light-dark(#fff,#1c1c1c);--ink:light-dark(#151515,#ededea);--mute:light-dark(#5d5c58,#a9a8a2);--line:light-dark(#e3e2dc,#2e2e2c);--red:light-dark(#c8291f,#ff6f61);--redbg:light-dark(#fbeceb,#3a1b19);--chip:light-dark(#f2f1ec,#262625);
---ii:light-dark(#CECBF6,#3C3489);--iiT:light-dark(#3C3489,#CECBF6);--v:light-dark(#F5C4B3,#712B13);--vT:light-dark(#712B13,#F5C4B3);--bd:light-dark(#F4C0D1,#72243E);--bdT:light-dark(#72243E,#F4C0D1);--o:light-dark(#F1EFE8,#2a2a28);--oT:light-dark(#444441,#D3D1C7);--teal:light-dark(#0F6E56,#5DCAA5);--tonic:light-dark(#0c447c,#85B7EB);--tonicbg:light-dark(#e6f1fb,#0c2a48)}
+   IDEA: a lead sheet marked up by the teacher: one colour per harmonic function, everywhere
+   PICTURE: bar cards with serif chord symbols and function-coloured labels; a key map over each tune
+   COLOUR and TYPE: white paper, black ink; purple = II, coral = V, pink = backdoor, teal = target key; Source Serif 4 + Inter
+   LAYOUT: light header (levels, whole tune, settings); fixed player at the bottom; single column below 900px */
+:root{color-scheme:light dark;--bg:light-dark(#fdfdfb,#141414);--paper:light-dark(#fff,#1c1c1c);--ink:light-dark(#151515,#ededea);--mute:light-dark(#5d5c58,#a9a8a2);--line:light-dark(#e8e7e1,#2c2c2a);--red:light-dark(#c8291f,#ff6f61);--redbg:light-dark(#fbeceb,#3a1b19);--chip:light-dark(#f3f2ed,#262625);
+--ii:light-dark(#CECBF6,#3C3489);--iiT:light-dark(#3C3489,#CECBF6);--iiI:light-dark(#534AB7,#AFA9EC);--v:light-dark(#F5C4B3,#712B13);--vT:light-dark(#712B13,#F5C4B3);--vI:light-dark(#993C1D,#F0997B);--bd:light-dark(#F4C0D1,#72243E);--bdT:light-dark(#72243E,#F4C0D1);--o:light-dark(#F1EFE8,#2a2a28);--oT:light-dark(#444441,#D3D1C7);--teal:light-dark(#0F6E56,#5DCAA5);--tonic:light-dark(#0c447c,#85B7EB);--tonicbg:light-dark(#e6f1fb,#0c2a48);--serif:'Source Serif 4',Georgia,serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-header{padding:20px max(4vw,16px) 8px;border-bottom:1px solid var(--line);background:var(--paper)}
-.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
-h1{font:700 clamp(30px,4.4vw,44px)/1.05 'Source Serif 4',Georgia,serif;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:76px}
+header{padding:16px max(4vw,16px) 12px;border-bottom:1px solid var(--line);background:var(--paper)}
+.top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+h1{font:700 clamp(28px,4vw,40px)/1.05 var(--serif);margin:0;flex:1}
 h1 small{display:block;font:400 14px Inter;color:var(--mute);margin-top:4px}
-h2{font:700 26px/1.15 'Source Serif 4',Georgia,serif;margin:0 0 6px}
-nav.levels{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 10px;align-items:center}
+h2{font:700 24px/1.2 var(--serif);margin:0 0 4px}
+nav.levels{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:12px}
 .lvl{font:500 15px Inter;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.quizb{border-color:var(--teal);color:var(--teal);font-weight:600}
 .lvl.on{background:var(--redbg);border-color:var(--red);color:var(--red)}
+#settings .lbl{margin-left:6px}
 .whole{font:600 15px Inter;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
 .whole.on{background:var(--red);border-color:var(--red);color:#fff}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:6px 0 4px}
 button,.chip{font:500 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
-button:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+button:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible,.seg-k:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 button.on,.chip.on{background:var(--redbg);border-color:var(--red);color:var(--red)}
 button.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-button.tonicb{border-color:var(--tonic);color:var(--tonic)}
-.seg{display:inline-flex}.seg button{border-radius:0}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0;margin-left:-1px}
-.q{width:28px;height:28px;min-height:28px;padding:0;border-radius:50%;font:600 14px Inter;color:var(--red);border-color:var(--red);vertical-align:middle;margin-left:6px}
+button.ghost{border-color:transparent;background:transparent;color:var(--mute)}
+button.ghost:hover{color:var(--ink);background:var(--chip)}
+.q{width:26px;height:26px;min-height:26px;padding:0;border-radius:50%;font:600 13px Inter;color:var(--mute);border-color:var(--line);vertical-align:middle;margin-left:6px}
+.hint{font-size:14px;color:var(--mute);margin:0 0 12px;max-width:80ch}
 .note{font-size:13px;color:var(--mute)}
-main{padding:20px max(4vw,16px) 48px;max-width:1400px}
-.wrap{display:grid;grid-template-columns:290px minmax(0,1fr);gap:28px}
+main{padding:22px max(4vw,16px) 40px;max-width:1300px}
+.wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:28px}
 aside h3{font:600 13px Inter;color:var(--mute);margin:16px 0 8px;display:flex;align-items:center}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{min-height:34px;padding:0 10px;font-size:13px;background:var(--chip);border-color:transparent}
 input[type=search],select{width:100%;font:16px Inter;padding:9px 12px;min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
 input[type=range]{accent-color:var(--red)}
-.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
-.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
-.tile{text-align:left;padding:14px 16px;min-height:96px;border-radius:12px;border:1px solid var(--line);background:var(--paper);cursor:pointer;display:flex;flex-direction:column;gap:4px}
-.tile b{font:700 22px/1.1 'Source Serif 4',Georgia,serif;color:var(--red)}
-.tile span{font-size:13px;color:var(--mute);font-weight:400}
-.tile.on{border:2px solid var(--red);background:var(--redbg)}
-.card{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px 10px;margin-bottom:10px}
-.hd{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
-.hd .tt{font-weight:600;background:none;border:0;padding:0;min-height:0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;font-size:16px}
-.hd .meta{color:var(--mute);font-size:13px}
-.fame{color:var(--red);font-size:13px;letter-spacing:1px;white-space:nowrap}
-.tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--redbg);color:var(--red);white-space:nowrap}
-.tag.o{background:var(--chip);color:var(--mute)}
-.staff{display:flex;margin:10px 0 6px;border-left:2px solid var(--ink);overflow-x:auto}
-.ms{flex:1 0 96px;border-right:1px solid var(--ink);padding:4px 8px 2px;cursor:pointer;border-bottom:1px solid var(--line);border-top:1px solid var(--line)}
+.tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+.card{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px 12px;margin-bottom:12px}
+.hd{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.tt{font:600 17px Inter;background:none;border:0;padding:0;min-height:0;color:var(--ink);cursor:pointer;text-align:left}
+.tt:hover{text-decoration:underline;text-underline-offset:3px}
+.fame{color:var(--red);font-size:12px;letter-spacing:1px;white-space:nowrap}
+.sent{font-size:14px;color:var(--mute);margin:2px 0 0;flex-basis:100%}
+.sent b{color:var(--teal);font-weight:600}
+.staff{display:flex;margin:10px 0 8px;border-left:2px solid var(--ink);overflow-x:auto}
+.ms{flex:1 0 110px;border-right:1px solid var(--ink);padding:6px 10px 4px;cursor:pointer}
 .ms:hover{background:var(--chip)}
-.ms.focus{background:var(--redbg)}
 .ms.now{background:var(--redbg);box-shadow:inset 0 -3px 0 var(--red)}
-.ms.ctx{background:var(--chip);opacity:.75}
-.ms.ctx .loc{color:var(--mute);font:400 13px Inter}
-.sym{font:600 22px/1.2 'Source Serif 4',Georgia,serif;white-space:nowrap}
+.ms.ctx{background:var(--chip)}
+.ms.ctx .sym{color:var(--mute)}
+.sym{font:600 23px/1.2 var(--serif);white-space:nowrap}
 .num{font-size:12px;color:var(--mute);white-space:nowrap}
-.loc{font:600 16px/1.3 'Source Serif 4',Georgia,serif;color:var(--red);min-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.acts{display:flex;gap:6px;flex-wrap:wrap}
+.loc{font:600 16px/1.3 var(--serif);min-height:22px;overflow-wrap:anywhere}
+.f-ii{color:var(--iiI)}.f-v{color:var(--vI)}.f-i{color:var(--teal)}.f-bo{color:var(--bdT)}.f-ctx{color:var(--mute);font:400 13px Inter}
+.acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .acts button{min-height:36px;font-size:13px}
-.reftone{position:absolute;inset:0;border-radius:12px;background:color-mix(in srgb,var(--tonicbg) 92%,transparent);border:3px solid var(--tonic);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;z-index:5;text-align:center;padding:8px}
-.reftone b{font:700 26px/1.1 'Source Serif 4',Georgia,serif;color:var(--tonic)}
+.listen{font-weight:600}
+.ico{width:36px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.reftone{position:absolute;inset:0;border-radius:14px;background:color-mix(in srgb,var(--tonicbg) 93%,transparent);border:3px solid var(--tonic);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;z-index:5;text-align:center;padding:8px}
+.reftone b{font:700 24px/1.1 var(--serif);color:var(--tonic)}
 .reftone span{font-size:13px;color:var(--tonic)}
-#toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:60;background:var(--tonicbg);border:3px solid var(--tonic);color:var(--tonic);border-radius:14px;padding:12px 22px;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.18);max-width:92vw}
-#toast b{display:block;font:700 26px/1.1 'Source Serif 4',Georgia,serif}
-#toast span{font-size:14px}
-.rootsb{display:inline-flex;align-items:center}
-.tend{font-size:13px;color:var(--teal);border-left:3px solid var(--teal);padding:1px 0 1px 8px;margin:8px 0 -2px}
-.tend b{font-weight:600}
-.tkc{font:700 22px/1.2 'Source Serif 4',Georgia,serif;color:var(--teal);margin:-2px 0 8px}
-.inc{font:700 22px/1.2 'Source Serif 4',Georgia,serif;color:var(--ink);margin:-4px 0 8px}
-.inc .note{font:400 13px Inter}
-.degl{font:700 18px/1.2 'Source Serif 4',Georgia,serif;color:var(--mute);margin:-4px 0 8px}
-.degl .note{font:400 13px Inter}
-.formula{font:700 clamp(26px,4vw,38px)/1.1 'Source Serif 4',Georgia,serif;color:var(--red);margin:0 0 6px}
-.excap{font-size:14px;color:var(--mute);margin:12px 0 4px}
-.excap b{color:var(--ink);font-weight:600}
+#toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:60;background:var(--tonicbg);border:3px solid var(--tonic);color:var(--tonic);border-radius:14px;padding:10px 20px;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.18);max-width:92vw}
+#toast b{display:block;font:700 22px/1.15 var(--serif)}
+#toast span{font-size:13px}
+#player{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.06);display:flex;align-items:center;gap:10px;padding:8px max(4vw,16px);flex-wrap:wrap}
+#player .now{flex:1;min-width:160px;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#player .now b{color:var(--ink);font-weight:600}
+#player button{min-height:40px}
+#player .keys{font-size:12px;color:var(--mute)}
+kbd{font:12px ui-monospace,monospace;padding:1px 5px;border:1px solid var(--line);border-radius:4px;background:var(--chip)}
+.formula{font:700 clamp(26px,4vw,36px)/1.15 var(--serif);margin:0 0 4px}
+.inc{font:600 20px/1.2 var(--serif);margin:0 0 6px}
+.inc .note,.degl .note{font:400 13px Inter}
+.degl{font:600 17px/1.2 var(--serif);color:var(--mute);margin:0 0 8px}
+.excap{font-size:13px;color:var(--mute);margin:14px 0 4px;text-transform:none}
 .empty{padding:32px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:12px}
 .qopts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.qopts button{font:700 20px 'Source Serif 4',Georgia,serif;min-width:64px;min-height:48px}
+.qopts button{font:700 20px var(--serif);min-width:64px;min-height:48px}
 .qopts.words button{font:600 14px Inter}
 .qopts button.ok{background:#e4f3e8;border-color:#2f8f4e;color:#1d6b37}
 .qopts button.no{background:var(--redbg);border-color:var(--red);color:var(--red)}
-.score{font:700 28px 'Source Serif 4',Georgia,serif;color:var(--red)}
-#help{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px;overflow:auto}
-#help .box{background:var(--paper);color:var(--ink);border-radius:14px;max-width:640px;width:100%;padding:20px 22px;box-shadow:0 16px 48px rgba(0,0,0,.3)}
-.aboutb{font:500 13px Inter;min-height:0;padding:2px 10px;border-radius:999px;border-color:var(--red);color:var(--red);vertical-align:1px}
-#help.wide .box{max-width:780px}
-#help h4{font:600 15px Inter;margin:18px 0 6px}
-#help .refs li{font-size:14px;margin-bottom:6px}
-#help a{color:var(--red)}
-#help h3{font:700 24px 'Source Serif 4',Georgia,serif;margin:0 0 8px}
-#help p,#help li{font-size:15px;line-height:1.6}
-.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin:8px 0 12px;align-items:center}
+.verdict{border-radius:12px;padding:12px 16px;margin:8px 0;font:600 18px var(--serif)}
+.verdict.ok{background:#e4f3e8;color:#1d6b37;border:2px solid #2f8f4e}
+.verdict.no{background:var(--redbg);color:var(--red);border:2px solid var(--red)}
+.verdict span{display:block;font:400 14px Inter;color:var(--ink);margin-top:2px}
+.stats{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.stats td{padding:4px 6px;border-top:1px solid var(--line)}
+.stats td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.score{font:700 26px var(--serif);color:var(--red)}
+.modal{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px;overflow:auto}
+.modal .box{background:var(--paper);color:var(--ink);border-radius:16px;max-width:640px;width:100%;padding:20px 22px;box-shadow:0 16px 48px rgba(0,0,0,.3)}
+.modal.wide .box{max-width:780px}
+.modal h3{font:700 24px var(--serif);margin:0 0 8px}
+.modal h4{font:600 15px Inter;margin:18px 0 6px}
+.modal p,.modal li{font-size:15px;line-height:1.6}
+.modal .refs li{font-size:14px;margin-bottom:6px}
+.modal a{color:var(--red)}
+.setrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.setrow p{margin:0;font-size:13px;color:var(--mute);grid-column:1/-1}
+.setrow b{font-weight:600}
+.seg{display:inline-flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:8px 0 0 8px;margin-left:0}.seg button:last-child{border-radius:0 8px 8px 0}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin:0 0 12px;align-items:center}
 .legend i{display:inline-block;width:13px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:5px}
-.tgrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;position:relative;z-index:1}
-.tb{border:1px solid var(--line);border-radius:6px;min-height:78px;padding:16px 3px 3px;display:flex;gap:2px;position:relative;background:var(--paper)}
-.tb .bn{position:absolute;top:2px;left:5px;font-size:10px;color:var(--mute)}
-.tb .sec{position:absolute;top:1px;right:4px;font:700 12px 'Source Serif 4',Georgia,serif;color:var(--red)}
+.keymap{display:flex;gap:2px;margin:6px 0 14px;border-radius:8px;overflow:hidden}
+.keymap button{min-height:38px;border:0;border-radius:0;padding:0 4px;font:600 13px var(--serif);color:#2c2c2a;overflow:hidden;white-space:nowrap}
+.keymap button:hover{filter:brightness(.95)}
+.tgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;position:relative;z-index:1}
+.tb{border:1px solid var(--line);border-radius:8px;min-height:84px;padding:18px 4px 4px;display:flex;gap:3px;position:relative;background:var(--paper)}
+.tb .bn{position:absolute;top:2px;left:6px;font-size:11px;color:var(--mute)}
+.tb .sec{position:absolute;top:1px;right:6px;font:700 13px var(--serif);color:var(--red)}
 .tc{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;cursor:pointer}
-.tch{border-radius:5px;padding:3px 4px;border:1.5px solid transparent}
-.tch .s{font:600 16px/1.15 'Source Serif 4',Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tch .n{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
+.tch{border-radius:6px;padding:4px 6px;border:1.5px solid transparent}
+.tch .s{font:600 18px/1.15 var(--serif);overflow-wrap:anywhere}
+.tch .n{font-size:11px;line-height:1.3;overflow-wrap:anywhere;opacity:.9}
+.tch .n.tn-berklee{font:600 14px/1.25 var(--serif)}
 .r-ii{background:var(--ii);color:var(--iiT)}.r-v{background:var(--v);color:var(--vT)}.r-bd{background:var(--bd);color:var(--bdT)}.r-o,.r-bl{background:var(--o);color:var(--oT)}
 .r-vn{background:transparent;border:1.5px dashed #D85A30;color:var(--ink)}
 .l2{border-top:2px solid var(--teal);min-height:30px;padding:1px 2px 0}
-.l2.none{border-top-color:transparent}
-.l2 .k{font-size:10px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:13px}
-.l2 .d{font:700 14px 'Source Serif 4',Georgia,serif;color:var(--teal)}
+.l2 .k{font-size:11px;line-height:1.3;color:var(--mute);overflow-wrap:anywhere;min-height:14px}
+.l2 .d{font:700 16px var(--serif);color:var(--teal)}
 .cont{flex:1;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:13px}
 .tch.now,.sg.now{outline:2.5px solid #1D9E75;outline-offset:1px}
 .tch.sel{outline:2.5px solid var(--red);outline-offset:1px}
-.sg{flex:1;min-width:0;border-radius:5px;padding:2px 4px;cursor:pointer;display:flex;flex-direction:column;justify-content:center}
-.sg .s{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
-.sg .n{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg{flex:1;min-width:0;border-radius:6px;padding:3px 5px;cursor:pointer;display:flex;flex-direction:column;justify-content:center}
+.sg .s{font-family:var(--serif);font-weight:600;overflow-wrap:anywhere;line-height:1.15}
+.sg .n{font-size:11px;overflow-wrap:anywhere}
 .sg.path{outline:2.5px solid #D85A30;outline-offset:1px}
 .gw{position:relative}
 svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}
@@ -134,109 +146,92 @@ svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .info{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--chip);font-size:14px;color:var(--mute);min-height:44px}
 .info b{color:var(--ink);font-weight:600}
 .sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-kbd{font:12px ui-monospace,monospace;padding:1px 5px;border:1px solid var(--line);border-radius:4px;background:var(--chip)}
-@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.tgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:600px){.ms{flex-basis:84px}.sym{font-size:19px}}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 16px}
+.step{min-height:40px;font-size:13px;border-radius:999px;padding:0 14px}
+.step.done{border-color:#2f8f4e;color:#1d6b37}
+.step.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lesson-intro{font-size:15px;max-width:75ch;margin:2px 0 6px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.ms{flex-basis:96px}.sym{font-size:20px}#player .keys,#player label{display:none}#player .now{flex-basis:calc(100% - 110px)}#bpm{flex:1}h1{flex-basis:100%}h1 small{font-size:13px}#settings .lbl,#about{font-size:14px}#settings .lbl{display:none}}
 @media(prefers-reduced-motion:no-preference){.ms,.tch{transition:background .15s}}
 </style>
 </head>
 <body>
 <header>
   <div class="top">
-    <h1>Jazz Changes<small>Cadences in 1,382 jazz standards, for ear training · <button class="aboutb" data-help="about">About this tool</button></small></h1>
-    <div class="bar">
-      <button id="trans" aria-pressed="false">Movable do: read in C / A minor</button><button class="q" data-help="transpose" aria-label="Help: movable do">?</button>
-      <button id="degs" aria-pressed="false" title="Also show each chord's degree relative to the tune's tonic">Degrees in the tune's key</button><button class="q" data-help="degrees" aria-label="Help: degrees">?</button>
-      <label for="bpm" class="note">Tempo</label>
-      <input type="range" id="bpm" min="60" max="220" step="5" value="110" style="width:130px">
-      <span id="bpmo" class="note" style="min-width:56px">110 bpm</span>
-      <button id="stop">Stop</button>
-    </div>
+    <h1>Jazz Changes<small data-t="subtitle"></small></h1>
+    <button id="about" class="ghost" data-t="about"></button>
+    <button id="settings" aria-haspopup="dialog"><span aria-hidden="true">⚙</span><span class="lbl" data-t="settings"></span></button>
   </div>
-  <nav class="levels" aria-label="Level">
-    <button class="lvl" id="nav-beginner">Beginner</button>
-    <button class="lvl" id="nav-intermediate">Intermediate</button>
-    <button class="lvl" id="nav-expert">Expert</button>
-    <button class="q" data-help="levels" aria-label="Help: levels">?</button>
+  <nav class="levels">
+    <button class="lvl" id="nav-beginner" data-t="beginner"></button>
+    <button class="lvl" id="nav-intermediate" data-t="intermediate"></button>
+    <button class="lvl" id="nav-expert" data-t="expert"></button>
+    <button class="lvl quizb" id="nav-quiz"><span aria-hidden="true">🎧 </span><span data-t="quiz"></span></button>
     <span style="flex:1"></span>
-    <button class="whole" id="nav-tune">♪ Explore a whole tune, bar by bar</button>
+    <button class="whole" id="nav-tune" data-t="wholeTune"></button>
   </nav>
 </header>
 <main>
-  <p class="note" id="loading">Loading the catalogue…</p>
+  <p class="note" id="loading" data-t="loading"></p>
 
   <section id="v-beginner" hidden>
-    <h2>Start here <button class="q" data-help="beginner" aria-label="Help: how to start">?</button></h2>
-    <p class="note" style="margin:0">1. Pick one of the most common cadences. 2. Listen to the reference tonic, then to the cadence. 3. Try the quiz below.</p>
-    <div class="tiles" id="b-tiles"></div>
+    <h2 data-t="bTitle"></h2>
+    <p class="hint" data-t="bHint"></p>
+    <div class="steps" id="b-steps"></div>
+    <div class="panel" id="b-lesson"></div>
     <div id="b-ex"></div>
-    <p><button id="b-more">3 more examples</button></p>
-    <div class="panel" style="margin-top:22px">
-      <h2>Quick quiz <button class="q" data-help="quiz" aria-label="Help: quiz">?</button></h2>
-      <p class="note" style="margin:0">You hear the tonic, then one of the cadences above, from a well-known tune. Which one is it?</p>
-      <div id="b-quiz"></div>
-    </div>
+    <p class="acts"><button id="b-prev" class="ghost" data-t="prev3"></button><button id="b-more" data-t="more3"></button></p>
+    <div class="panel" style="margin-top:20px"><h2 data-t="lessonQuiz"></h2><p class="hint" id="b-qhint"></p><div id="b-quiz"></div></div>
   </section>
 
   <section id="v-intermediate" hidden>
-    <div class="tabs"><button id="i-tab-a" class="on">Example anthology</button><button id="i-tab-q">Ear-training quiz</button></div>
+    <div class="tabs"><button id="i-tab-a" class="on" data-t="anthology"></button><button id="i-tab-q" data-t="quiz"></button></div>
     <div id="i-ant"></div>
-    <div id="i-qz" hidden>
-      <div class="panel">
-        <h2>Ear-training quiz <button class="q" data-help="quiz" aria-label="Help: quiz">?</button></h2>
-        <p class="note" style="margin:0 0 8px">Choose which target degrees to practise. You hear the tonic, then a cadence: which degree does it go to?</p>
-        <div class="chips" id="i-qdeg"></div>
-        <div class="chips" style="margin-top:8px" id="i-qout"></div>
-        <div id="i-quiz"></div>
-      </div>
-    </div>
+    <div id="i-qz" hidden><div class="panel"><h2 data-t="quiz"></h2><p class="hint" data-t="iQuizHint"></p><div class="chips" id="i-qdeg"></div><div class="chips" style="margin-top:8px" id="i-qout"></div><div id="i-quiz"></div></div></div>
   </section>
 
   <section id="v-expert" hidden>
-    <div class="tabs"><button id="e-tab-x" class="on">Explore the catalogue</button><button id="e-tab-a">Example anthology</button><button id="e-tab-q">Ear-training quiz</button><span class="note" id="count"></span></div>
+    <div class="tabs"><button id="e-tab-x" class="on" data-t="catalogue"></button><button id="e-tab-a" data-t="anthology"></button><button id="e-tab-q" data-t="quiz"></button><span class="note" id="count"></span></div>
     <div class="wrap" id="e-x">
       <aside>
-        <input type="search" id="q" placeholder="Search a tune: Stella, Autumn…" aria-label="Search a tune">
-        <details id="fd" open><summary style="cursor:pointer;font-weight:600;margin-top:14px">Filters <button class="q" data-help="filters" aria-label="Help: filters">?</button></summary>
-        <h3>Quick examples</h3><div class="chips" id="presets"></div>
-        <h3>What are you looking for</h3><div class="chips" id="f-k"></div>
-        <h3>Target key (degree relative to the tonic)<button class="q" data-help="notation" aria-label="Help: degrees">?</button></h3><div class="chips" id="f-g"></div>
-        <h3>Mode of the target key</h3><div class="chips" id="f-m"></div>
-        <h3>Shape</h3><div class="chips" id="f-sh"></div>
-        <h3>Outcome<button class="q" data-help="outcomes" aria-label="Help: outcomes">?</button></h3><div class="chips" id="f-o"></div>
-        <h3>Tensions on the V</h3><div class="chips" id="f-x"></div>
-        <h3>Borrowed chords (modal interchange)</h3><div class="chips" id="f-bo"></div>
-        <h3>Style</h3><div class="chips" id="f-st"></div>
-        <h3>How well known the tune is<button class="q" data-help="fame" aria-label="Help: popularity">?</button></h3><div class="chips" id="f-fa"></div>
-        <h3>Tune form</h3><div class="chips" id="f-bl"></div>
-        <p style="margin-top:18px"><button id="reset">Clear filters</button></p>
+        <input type="search" id="q" data-tp="searchTune">
+        <details id="fd" open><summary style="cursor:pointer;font-weight:600;margin-top:14px" data-t="filters"></summary>
+        <h3 data-t="fQuick"></h3><div class="chips" id="presets"></div>
+        <h3 data-t="fKind"></h3><div class="chips" id="f-k"></div>
+        <h3 data-t="fTarget"></h3><div class="chips" id="f-g"></div>
+        <h3 data-t="fMode"></h3><div class="chips" id="f-m"></div>
+        <h3 data-t="fShape"></h3><div class="chips" id="f-sh"></div>
+        <h3><span data-t="fOutcome"></span><button class="q" data-help="outcomes" aria-label="?">?</button></h3><div class="chips" id="f-o"></div>
+        <h3 data-t="fTens"></h3><div class="chips" id="f-x"></div>
+        <h3 data-t="fBorrow"></h3><div class="chips" id="f-bo"></div>
+        <h3 data-t="fStyle"></h3><div class="chips" id="f-st"></div>
+        <h3 data-t="fFame"></h3><div class="chips" id="f-fa"></div>
+        <h3 data-t="fForm"></h3><div class="chips" id="f-bl"></div>
+        <p style="margin-top:18px"><button id="reset" data-t="clear"></button></p>
         </details>
       </aside>
-      <div><div id="list"></div><p><button id="more" hidden>Show more</button></p></div>
+      <div><div id="list"></div><p><button id="more" hidden></button></p></div>
     </div>
     <div id="e-a" hidden></div>
-    <div id="e-q" hidden>
-      <div class="panel">
-        <h2>Ear-training quiz <button class="q" data-help="quiz" aria-label="Help: quiz">?</button></h2>
-        <p class="note" style="margin:0 0 8px">Questions come from the cadences that match the filters in “Explore the catalogue”.</p>
-        <label class="note" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="e-qmode"> also ask major / minor</label>
-        <div id="e-quiz"></div>
-      </div>
-    </div>
+    <div id="e-q" hidden><div class="panel"><h2 data-t="quiz"></h2><p class="hint" data-t="eQuizHint"></p><label class="note" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="e-qmode"> <span data-t="askMode"></span></label><div id="e-quiz"></div></div></div>
   </section>
 
   <section id="v-tune" hidden>
-    <div class="panel">
-      <h2>Explore a whole tune <button class="q" data-help="tune" aria-label="Help: whole tune">?</button></h2>
-      <input type="search" id="t-q" placeholder="Type a title: Stella By Starlight, Autumn Leaves, Solar…" aria-label="Find a tune" autocomplete="off">
-      <div class="sugg" id="t-sugg"></div>
-    </div>
+    <div class="panel"><h2 data-t="tuneTitle"></h2><p class="hint" data-t="tuneHint"></p>
+      <input type="search" id="t-q" data-tp="typeTitle" autocomplete="off"><div class="sugg" id="t-sugg"></div></div>
     <div id="t-body"></div>
   </section>
-  <p class="note">Data: JazzStandards (iReal Pro), Jazz Harmony Treebank (Harasim et al., 2020), Tom Lord discography. The analysis is automatic: read it with a critical eye.</p>
+  <p class="note" data-t="footer"></p>
 </main>
+<div id="player" role="region" aria-label="Player">
+  <button id="p-stop" aria-label="Stop">■</button><button id="p-replay" aria-label="Replay">↻</button>
+  <div class="now" id="p-now"></div>
+  <label class="note" for="bpm" data-t="tempo"></label><input type="range" id="bpm" min="60" max="220" step="5" value="110" style="width:120px"><span id="bpmo" class="note" style="min-width:56px">110 bpm</span>
+  <span class="keys"><kbd>Space</kbd> <kbd>T</kbd> <kbd>R</kbd> <kbd>A</kbd> <kbd>←</kbd><kbd>→</kbd> <kbd>Esc</kbd></span>
+</div>
 <div id="toast" hidden></div>
-<div id="help" hidden role="dialog" aria-modal="true" aria-labelledby="help-t"><div class="box"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><h3 id="help-t"></h3><button id="help-x" aria-label="Close">✕</button></div><div id="help-b"></div></div></div>
+<div id="help" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="help-t"><div class="box"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><h3 id="help-t"></h3><button id="help-x" aria-label="Close">✕</button></div><div id="help-b"></div></div></div>
 <script src="app.js"></script>
 </body>
 </html>
