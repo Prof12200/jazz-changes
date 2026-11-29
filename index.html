@@ -10,302 +10,220 @@
 <style>
 /* VOICE: precise and didactic, like a good harmony notebook
    IDEA: a Real Book lead sheet marked up by the teacher in red pencil
-   PICTURE: bar cards with handwritten chord symbols and red degrees underneath
+   PICTURE: bar cards with handwritten chord symbols, degrees in red underneath
    COLOUR and TYPE: white paper, black ink, red pencil; Kalam for symbols and degrees, Inter for the rest
-   LAYOUT: filters on the left like an index, cards on the right; single column below 900px */
-:root{color-scheme:light dark;--bg:light-dark(#fdfdfb,#141414);--paper:light-dark(#ffffff,#1c1c1c);--ink:light-dark(#151515,#ededea);--mute:light-dark(#5d5c58,#a9a8a2);--line:light-dark(#e3e2dc,#2e2e2c);--red:light-dark(#c8291f,#ff6f61);--redbg:light-dark(#fbeceb,#3a1b19);--chip:light-dark(#f2f1ec,#262625)}
+   LAYOUT: header with levels and "whole tune"; each level its own page; single column below 900px */
+:root{color-scheme:light dark;--bg:light-dark(#fdfdfb,#141414);--paper:light-dark(#fff,#1c1c1c);--ink:light-dark(#151515,#ededea);--mute:light-dark(#5d5c58,#a9a8a2);--line:light-dark(#e3e2dc,#2e2e2c);--red:light-dark(#c8291f,#ff6f61);--redbg:light-dark(#fbeceb,#3a1b19);--chip:light-dark(#f2f1ec,#262625);
+--ii:light-dark(#CECBF6,#3C3489);--iiT:light-dark(#3C3489,#CECBF6);--v:light-dark(#F5C4B3,#712B13);--vT:light-dark(#712B13,#F5C4B3);--bd:light-dark(#F4C0D1,#72243E);--bdT:light-dark(#72243E,#F4C0D1);--o:light-dark(#F1EFE8,#2a2a28);--oT:light-dark(#444441,#D3D1C7);--teal:light-dark(#0F6E56,#5DCAA5);--tonic:light-dark(#0c447c,#85B7EB);--tonicbg:light-dark(#e6f1fb,#0c2a48)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
-h1{font:700 clamp(32px,5vw,48px)/1.05 Kalam,cursive;margin:0 0 6px;text-wrap:balance}
-.sub{color:var(--mute);margin:0;max-width:70ch}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+header{padding:20px max(4vw,16px) 8px;border-bottom:1px solid var(--line);background:var(--paper)}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+h1{font:700 clamp(30px,4.4vw,44px)/1.05 Kalam,cursive;margin:0}
+h1 small{display:block;font:400 14px Inter;color:var(--mute);margin-top:4px}
+h2{font:700 26px/1.15 Kalam,cursive;margin:0 0 6px}
+nav.levels{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 10px;align-items:center}
+.lvl{font:500 15px Inter;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.lvl.on{background:var(--redbg);border-color:var(--red);color:var(--red)}
+.whole{font:600 15px Inter;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.whole.on{background:var(--red);border-color:var(--red);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:6px 0 4px}
 button,.chip{font:500 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
-button:focus-visible,.chip:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+button:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 button.on,.chip.on{background:var(--redbg);border-color:var(--red);color:var(--red)}
 button.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.wrap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;padding:0 max(4vw,16px) 48px;max-width:1400px}
-aside h3{font:600 13px Inter;color:var(--mute);margin:18px 0 8px}
+button.tonicb{border-color:var(--tonic);color:var(--tonic)}
+.seg{display:inline-flex}.seg button{border-radius:0}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0;margin-left:-1px}
+.q{width:28px;height:28px;min-height:28px;padding:0;border-radius:50%;font:600 14px Inter;color:var(--red);border-color:var(--red);vertical-align:middle;margin-left:6px}
+.note{font-size:13px;color:var(--mute)}
+main{padding:20px max(4vw,16px) 48px;max-width:1400px}
+.wrap{display:grid;grid-template-columns:290px minmax(0,1fr);gap:28px}
+aside h3{font:600 13px Inter;color:var(--mute);margin:16px 0 8px;display:flex;align-items:center}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{min-height:34px;padding:0 10px;font-size:13px;background:var(--chip);border-color:transparent}
-input[type=search]{width:100%;font:16px Inter;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+input[type=search],select{width:100%;font:16px Inter;padding:9px 12px;min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
 input[type=range]{accent-color:var(--red)}
 .tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
-.dist{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px}
-.dist .row{display:grid;grid-template-columns:52px minmax(0,1fr) 56px;gap:10px;align-items:center;padding:2px 0;cursor:pointer;border-radius:6px}
-.dist .row:hover{background:var(--chip)}
-.dist .g{font:700 18px Kalam;color:var(--red)}
-.dist .tr{height:12px;background:var(--chip);border-radius:3px;overflow:hidden}
-.dist .tr i{display:block;height:100%;background:var(--red);border-radius:0 3px 3px 0}
-.dist .row.sel .g{text-decoration:underline}
-.dist .c{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px 10px;margin-bottom:10px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
+.tile{text-align:left;padding:14px 16px;min-height:96px;border-radius:12px;border:1px solid var(--line);background:var(--paper);cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.tile b{font:700 22px/1.1 Kalam,cursive;color:var(--red)}
+.tile span{font-size:13px;color:var(--mute);font-weight:400}
+.tile.on{border:2px solid var(--red);background:var(--redbg)}
+.card{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px 10px;margin-bottom:10px}
 .hd{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
-.hd b{font-weight:600}
+.hd .tt{font-weight:600;background:none;border:0;padding:0;min-height:0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;font-size:16px}
 .hd .meta{color:var(--mute);font-size:13px}
 .fame{color:var(--red);font-size:13px;letter-spacing:1px;white-space:nowrap}
 .tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--redbg);color:var(--red);white-space:nowrap}
 .tag.o{background:var(--chip);color:var(--mute)}
-.staff{display:flex;gap:0;margin:10px 0 6px;border-left:2px solid var(--ink);overflow-x:auto}
+.staff{display:flex;margin:10px 0 6px;border-left:2px solid var(--ink);overflow-x:auto}
 .ms{flex:1 0 96px;border-right:1px solid var(--ink);padding:4px 8px 2px;cursor:pointer;border-bottom:1px solid var(--line);border-top:1px solid var(--line)}
 .ms:hover{background:var(--chip)}
 .ms.focus{background:var(--redbg)}
 .ms.now{background:var(--redbg);box-shadow:inset 0 -3px 0 var(--red)}
+.ms.ctx{background:var(--chip);opacity:.75}
+.ms.ctx .loc{color:var(--mute);font:400 13px Inter}
 .sym{font:700 22px/1.2 Kalam,cursive;white-space:nowrap}
 .num{font-size:12px;color:var(--mute);white-space:nowrap}
 .loc{font:700 17px/1.3 Kalam,cursive;color:var(--red);min-height:22px;white-space:nowrap}
 .acts{display:flex;gap:6px;flex-wrap:wrap}
-.acts button{min-height:34px;font-size:13px}
-.ms.ctx{background:var(--chip);opacity:.75}
-.ms.ctx .loc{color:var(--mute);font:400 13px Inter}
+.acts button{min-height:36px;font-size:13px}
+.reftone{position:absolute;inset:0;border-radius:12px;background:color-mix(in srgb,var(--tonicbg) 92%,transparent);border:3px solid var(--tonic);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;z-index:5;text-align:center;padding:8px}
+.reftone b{font:700 26px/1.1 Kalam,cursive;color:var(--tonic)}
+.reftone span{font-size:13px;color:var(--tonic)}
+#toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:60;background:var(--tonicbg);border:3px solid var(--tonic);color:var(--tonic);border-radius:14px;padding:12px 22px;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.18);max-width:92vw}
+#toast b{display:block;font:700 26px/1.1 Kalam,cursive}
+#toast span{font-size:14px}
 .formula{font:700 clamp(26px,4vw,38px)/1.1 Kalam,cursive;color:var(--red);margin:0 0 6px}
-.excap{font-size:14px;color:var(--mute);margin:0 0 4px}
+.excap{font-size:14px;color:var(--mute);margin:12px 0 4px}
 .excap b{color:var(--ink);font-weight:600}
-.empty{padding:40px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:12px}
-.quiz{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px}
+.empty{padding:32px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:12px}
 .qopts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .qopts button{font:700 20px Kalam;min-width:64px;min-height:48px}
+.qopts.words button{font:600 14px Inter}
 .qopts button.ok{background:#e4f3e8;border-color:#2f8f4e;color:#1d6b37}
 .qopts button.no{background:var(--redbg);border-color:var(--red);color:var(--red)}
 .score{font:700 28px Kalam;color:var(--red)}
-.note{font-size:13px;color:var(--mute)}
-@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}aside{order:0}}
+#help{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px;overflow:auto}
+#help .box{background:var(--paper);color:var(--ink);border-radius:14px;max-width:640px;width:100%;padding:20px 22px;box-shadow:0 16px 48px rgba(0,0,0,.3)}
+#help h3{font:700 24px Kalam;margin:0 0 8px}
+#help p,#help li{font-size:15px;line-height:1.6}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin:8px 0 12px;align-items:center}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.tgrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;position:relative;z-index:1}
+.tb{border:1px solid var(--line);border-radius:6px;min-height:78px;padding:16px 3px 3px;display:flex;gap:2px;position:relative;background:var(--paper)}
+.tb .bn{position:absolute;top:2px;left:5px;font-size:10px;color:var(--mute)}
+.tb .sec{position:absolute;top:1px;right:4px;font:700 12px Kalam;color:var(--red)}
+.tc{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;cursor:pointer}
+.tch{border-radius:5px;padding:3px 4px;border:1.5px solid transparent}
+.tch .s{font:700 16px/1.15 Kalam,cursive;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tch .n{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
+.r-ii{background:var(--ii);color:var(--iiT)}.r-v{background:var(--v);color:var(--vT)}.r-bd{background:var(--bd);color:var(--bdT)}.r-o,.r-bl{background:var(--o);color:var(--oT)}
+.r-vn{background:transparent;border:1.5px dashed #D85A30;color:var(--ink)}
+.l2{border-top:2px solid var(--teal);min-height:30px;padding:1px 2px 0}
+.l2.none{border-top-color:transparent}
+.l2 .k{font-size:10px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:13px}
+.l2 .d{font:700 14px Kalam;color:var(--teal)}
+.cont{flex:1;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:13px}
+.tch.now,.sg.now{outline:2.5px solid #1D9E75;outline-offset:1px}
+.tch.sel{outline:2.5px solid var(--red);outline-offset:1px}
+.sg{flex:1;min-width:0;border-radius:5px;padding:2px 4px;cursor:pointer;display:flex;flex-direction:column;justify-content:center}
+.sg .s{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+.sg .n{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg.path{outline:2.5px solid #D85A30;outline-offset:1px}
+.gw{position:relative}
+svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}
+.ramp{display:inline-flex;border-radius:4px;overflow:hidden;border:1px solid var(--line);vertical-align:middle}
+.ramp span{width:24px;height:13px;display:block}
+.info{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--chip);font-size:14px;color:var(--mute);min-height:44px}
+.info b{color:var(--ink);font-weight:600}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+kbd{font:12px ui-monospace,monospace;padding:1px 5px;border:1px solid var(--line);border-radius:4px;background:var(--chip)}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.tgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:600px){.ms{flex-basis:84px}.sym{font-size:19px}}
-@media(prefers-reduced-motion:no-preference){.ms{transition:background .15s}}
+@media(prefers-reduced-motion:no-preference){.ms,.tch{transition:background .15s}}
 </style>
 </head>
 <body>
-<header class="band">
-  <h1>Jazz Changes</h1>
-  <p class="sub" id="sub">Loading the catalogue…</p>
-  <div class="bar">
-    <button id="trans" aria-pressed="false">Transpose to C / A minor</button>
-    <label for="bpm" class="note">Tempo</label>
-    <input type="range" id="bpm" min="60" max="220" step="5" value="110" style="width:160px">
-    <span id="bpmo" class="note" style="min-width:56px">110 bpm</span>
-    <button id="stop">Stop</button>
-  </div>
-</header>
-<div class="wrap">
-  <aside>
-    <input type="search" id="q" placeholder="Search a tune: Stella, Autumn…" aria-label="Search a tune">
-    <details id="fd" open><summary style="cursor:pointer;font-weight:600;margin-top:14px">Filters</summary>
-    <h3>Quick examples</h3>
-    <div class="chips" id="presets"></div>
-    <h3>What are you looking for</h3>
-    <div class="chips" id="f-k"></div>
-    <h3>Target key (degree relative to the tonic)</h3>
-    <div class="chips" id="f-g"></div>
-    <h3>Mode of the target key</h3>
-    <div class="chips" id="f-m"></div>
-    <h3>Shape</h3>
-    <div class="chips" id="f-sh"></div>
-    <h3>Outcome</h3>
-    <div class="chips" id="f-o"></div>
-    <h3>Tensions on the V</h3>
-    <div class="chips" id="f-x"></div>
-    <h3>Borrowed chords (modal interchange)</h3>
-    <div class="chips" id="f-bo"></div>
-    <h3>Style</h3>
-    <div class="chips" id="f-st"></div>
-    <h3>How well known the tune is</h3>
-    <div class="chips" id="f-fa"></div>
-    <h3>Tune form</h3>
-    <div class="chips" id="f-bl"></div>
-    <p style="margin-top:18px"><button id="reset">Clear filters</button></p>
-    </details>
-  </aside>
-  <main>
-    <div class="tabs">
-      <button id="tab-esplora" class="on">Explore</button>
-      <button id="tab-antologia">Example anthology</button>
-      <button id="tab-quiz">Ear-training quiz</button>
-      <span class="note" id="count"></span>
+<header>
+  <div class="top">
+    <h1>Jazz Changes<small>Cadences in 1,382 jazz standards, for ear training</small></h1>
+    <div class="bar">
+      <button id="trans" aria-pressed="false">Transpose to C / A minor</button><button class="q" data-help="transpose" aria-label="Help: transposition">?</button>
+      <span class="seg" role="group" aria-label="Sound"><button id="snd-full" class="on" aria-pressed="true">Full chords</button><button id="snd-bass" aria-pressed="false">Roots only (bass)</button></span><button class="q" data-help="sound" aria-label="Help: sound">?</button>
+      <label for="bpm" class="note">Tempo</label>
+      <input type="range" id="bpm" min="60" max="220" step="5" value="110" style="width:130px">
+      <span id="bpmo" class="note" style="min-width:56px">110 bpm</span>
+      <button id="stop">Stop</button>
     </div>
-    <section id="v-antologia" hidden>
-      <div class="quiz">
-        <p style="margin:0 0 10px">Pick a formula: you get a few 2–3 bar passages from the best-known tunes (set the minimum popularity), chosen to show different outcomes. The grey chord after the cadence shows where it actually goes.</p>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-          <input type="search" id="fq" placeholder="Filter formulas: VII7, IVm, bVI…" aria-label="Filter formulas" style="flex:1;min-width:200px">
-          <select id="fame" aria-label="Minimum tune popularity" style="min-width:150px;font:15px Inter;min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:0 10px"><option value="0">All tunes</option><option value="3">★★★ and up</option><option value="4" selected>★★★★ and up</option><option value="5">★★★★★ only</option></select>
-          <select id="fsel" aria-label="Formula" style="flex:2;min-width:240px;font:15px Inter;min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:0 10px"></select>
-        </div>
-        <div id="fhead" style="margin-top:14px"></div>
+  </div>
+  <nav class="levels" aria-label="Level">
+    <button class="lvl" id="nav-beginner">Beginner</button>
+    <button class="lvl" id="nav-intermediate">Intermediate</button>
+    <button class="lvl" id="nav-expert">Expert</button>
+    <button class="q" data-help="levels" aria-label="Help: levels">?</button>
+    <span style="flex:1"></span>
+    <button class="whole" id="nav-tune">♪ Explore a whole tune, bar by bar</button>
+  </nav>
+</header>
+<main>
+  <p class="note" id="loading">Loading the catalogue…</p>
+
+  <section id="v-beginner" hidden>
+    <h2>Start here <button class="q" data-help="beginner" aria-label="Help: how to start">?</button></h2>
+    <p class="note" style="margin:0">1. Pick one of the most common cadences. 2. Listen to the reference tonic, then to the cadence. 3. Try the quiz below.</p>
+    <div class="tiles" id="b-tiles"></div>
+    <div id="b-ex"></div>
+    <p><button id="b-more">3 more examples</button></p>
+    <div class="panel" style="margin-top:22px">
+      <h2>Quick quiz <button class="q" data-help="quiz" aria-label="Help: quiz">?</button></h2>
+      <p class="note" style="margin:0">You hear the tonic, then one of the cadences above, from a well-known tune. Which one is it?</p>
+      <div id="b-quiz"></div>
+    </div>
+  </section>
+
+  <section id="v-intermediate" hidden>
+    <div class="tabs"><button id="i-tab-a" class="on">Example anthology</button><button id="i-tab-q">Ear-training quiz</button></div>
+    <div id="i-ant"></div>
+    <div id="i-qz" hidden>
+      <div class="panel">
+        <h2>Ear-training quiz <button class="q" data-help="quiz" aria-label="Help: quiz">?</button></h2>
+        <p class="note" style="margin:0 0 8px">Choose which target degrees to practise. You hear the tonic, then a cadence: which degree does it go to?</p>
+        <div class="chips" id="i-qdeg"></div>
+        <div class="chips" style="margin-top:8px" id="i-qout"></div>
+        <div id="i-quiz"></div>
       </div>
-      <div id="exlist" style="margin-top:14px"></div>
-      <p><button id="exmore">3 more examples</button></p>
-    </section>
-    <section id="v-quiz" hidden>
-      <div class="quiz">
-        <p style="margin:0 0 6px">First you hear the tune's tonic, then a cadence picked at random from the filtered ones. <b>Which degree does it go to?</b></p>
-        <div class="acts" style="margin:10px 0"><button class="main" id="qnew">New question</button><button id="qagain">Play again</button><label class="note" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="qmode"> also ask major/minor</label></div>
-        <div id="qbody" class="note">Set the filters on the left (for example, resolved cadences only) and press “New question”.</div>
-        <p style="margin:14px 0 0">Score <span class="score" id="qscore">0 / 0</span></p>
+    </div>
+  </section>
+
+  <section id="v-expert" hidden>
+    <div class="tabs"><button id="e-tab-x" class="on">Explore the catalogue</button><button id="e-tab-a">Example anthology</button><button id="e-tab-q">Ear-training quiz</button><span class="note" id="count"></span></div>
+    <div class="wrap" id="e-x">
+      <aside>
+        <input type="search" id="q" placeholder="Search a tune: Stella, Autumn…" aria-label="Search a tune">
+        <details id="fd" open><summary style="cursor:pointer;font-weight:600;margin-top:14px">Filters <button class="q" data-help="filters" aria-label="Help: filters">?</button></summary>
+        <h3>Quick examples</h3><div class="chips" id="presets"></div>
+        <h3>What are you looking for</h3><div class="chips" id="f-k"></div>
+        <h3>Target key (degree relative to the tonic)<button class="q" data-help="notation" aria-label="Help: degrees">?</button></h3><div class="chips" id="f-g"></div>
+        <h3>Mode of the target key</h3><div class="chips" id="f-m"></div>
+        <h3>Shape</h3><div class="chips" id="f-sh"></div>
+        <h3>Outcome<button class="q" data-help="outcomes" aria-label="Help: outcomes">?</button></h3><div class="chips" id="f-o"></div>
+        <h3>Tensions on the V</h3><div class="chips" id="f-x"></div>
+        <h3>Borrowed chords (modal interchange)</h3><div class="chips" id="f-bo"></div>
+        <h3>Style</h3><div class="chips" id="f-st"></div>
+        <h3>How well known the tune is<button class="q" data-help="fame" aria-label="Help: popularity">?</button></h3><div class="chips" id="f-fa"></div>
+        <h3>Tune form</h3><div class="chips" id="f-bl"></div>
+        <p style="margin-top:18px"><button id="reset">Clear filters</button></p>
+        </details>
+      </aside>
+      <div><div id="list"></div><p><button id="more" hidden>Show more</button></p></div>
+    </div>
+    <div id="e-a" hidden></div>
+    <div id="e-q" hidden>
+      <div class="panel">
+        <h2>Ear-training quiz <button class="q" data-help="quiz" aria-label="Help: quiz">?</button></h2>
+        <p class="note" style="margin:0 0 8px">Questions come from the cadences that match the filters in “Explore the catalogue”.</p>
+        <label class="note" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="e-qmode"> also ask major / minor</label>
+        <div id="e-quiz"></div>
       </div>
-    </section>
-    <section id="v-esplora">
-      <div class="dist" id="dist"></div>
-      <div id="list"></div>
-      <p><button id="more" hidden>Show more</button></p>
-    </section>
-    <p class="note">Data: catalogue generated by the analysis prototype from JazzStandards (iReal Pro), 1,382 tunes. The analysis is automatic: read it with a critical eye.</p>
-  </main>
-</div>
-<script>
-{
-const DEG=['I','bII','II','bIII','III','IV','#IV','V','bVI','VI','bVII','VII'];
-const SH=['II-V-I','V-I','II-V','V','subV-I','II-subV-I','viio7-I'];
-const SHN={'II-V-I':'II–V–I','V-I':'V–I','II-V':'II–V','V':'V only','subV-I':'subV–I','II-subV-I':'II–subV–I','viio7-I':'viio7–I'};
-const OUT=['risolta','evitata','inganno V→VI','inganno V→bVI','vamp','catena II–V','turnaround'];
-const XS=['nessuna','b9','#9','b13','#11','#5','alt','9 / 13'];
-const XSL=['none','b9','#9','b13','#11','#5','alt','9 / 13'];
-const OUTL={'risolta':'resolved','evitata':'evaded','inganno V→VI':'deceptive V→VI','inganno V→bVI':'deceptive V→bVI','vamp':'vamp','catena II–V':'II–V chain','turnaround':'turnaround'};
-const ol=o=>OUTL[o]||o;
-const STY={'Swing':['Medium Swing','Up Tempo Swing','Medium Up Swing','Slow Swing','Medium Slow'],'Ballad':['Ballad'],'Latin / bossa':['Bossa Nova','Latin','Samba','Afro'],'Waltz':['Waltz'],'Even 8ths / funk':['Even 8ths','Funk','Rock Pop']};
-const SP={0:['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'],9:['A','Bb','B','C','C#','D','D#','E','F','F#','G','G#']};
-const KN=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
-const PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let T=[],R=[],view=[],shown=0;
-const F={k:new Set(['c']),g:new Set(),m:new Set(),sh:new Set(),o:new Set(),x:new Set(),bo:new Set(),st:new Set(),bl:new Set(),fa:new Set(),q:''};
-const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
-const minFame=()=>F.fa.size?Math.min(...[...F.fa].map(Number)):0;
-let transpose=false;
-const $=id=>document.getElementById(id);
-function pcOf(n){let p=PC[n[0]];for(const a of n.slice(1))p+=a=='#'?1:a=='b'?-1:0;return(p+12)%12}
-function tonicOf(r){return T[r.t][3]}
-function targetOf(r){return T[r.t][4]=='m'?9:0}
-function shiftOf(r){if(!transpose)return 0;let s=(targetOf(r)-tonicOf(r)+12)%12;return s>6?s-12:s}
-function pretty(s){return s.replace(/0(7?)$/,(m,a)=>'o'+a).replace(/0(7?)\//,(m,a)=>'o'+a+'/')}
-function sym(r,s){s=pretty(s);if(!transpose)return s;const tg=targetOf(r),sh=shiftOf(r);
-  const f=n=>SP[tg][((pcOf(n)+sh-tg)%12+12)%12];
-  return s.replace(/^([A-G][b#]?)/,m=>f(m)).replace(/\/([A-G][b#]?)$/,(x,m)=>'/'+f(m))}
-function keyName(r){const t=transpose?targetOf(r):tonicOf(r);const m=T[r.t][4]=='m';return(m?SP[9][(t-9+12)%12]:SP[0][t])+(m?' minor':' major')}
-function xcat(x){if(!x||!x.length)return['nessuna'];const o=[];for(const a of x){if(['b9','#9','b13','#11','#5','alt'].includes(a))o.push(a);if(a=='9'||a=='13')o.push('9 / 13')}return o.length?o:['nessuna']}
-function styleOf(r){const rh=T[r.t][2];for(const k in STY)if(STY[k].includes(rh))return k;return'Other'}
-function catName(r){if(r.k=='i')return'Modal interchange: '+r.bo;const s=SHN[r.sh]||r.sh;return r.g=='I'?s+' to the tonic':s+' to the '+r.g+' ('+(r.m=='m'?'minor':'major')+')'}
-function match(r,skip){
-  if(skip!='k'&&F.k.size&&!F.k.has(r.k))return false;
-  if(r.k=='c'){
-    if(skip!='g'&&F.g.size&&!F.g.has(r.g))return false;
-    if(skip!='m'&&F.m.size&&!F.m.has(r.m))return false;
-    if(skip!='sh'&&F.sh.size&&!F.sh.has(r.sh))return false;
-    if(skip!='o'&&F.o.size&&!F.o.has(r.o))return false;
-    if(skip!='x'&&F.x.size&&!xcat(r.x).some(a=>F.x.has(a)))return false;
-  }else{
-    if(skip!='bo'&&F.bo.size&&!F.bo.has(r.bo))return false;
-  }
-  if(F.st.size&&!F.st.has(styleOf(r)))return false;
-  if(F.fa.size&&T[r.t][6]<minFame())return false;
-  if(F.bl.size){const b=T[r.t][5]?'blues':'non blues';if(!F.bl.has(b))return false}
-  if(F.q&&!T[r.t][0].toLowerCase().includes(F.q))return false;
-  return true}
-function chipRow(id,key,vals,labels){$(id).innerHTML=vals.map((v,i)=>`<button class="chip${F[key].has(v)?' on':''}" data-k="${key}" data-v="${esc(v)}" aria-pressed="${F[key].has(v)}">${esc(labels?labels[i]:v)}</button>`).join('')}
-function renderFilters(){
-  chipRow('f-k','k',['c','i'],['Cadences','Modal interchange']);
-  chipRow('f-g','g',DEG);chipRow('f-m','m',['M','m'],['major','minor']);
-  chipRow('f-sh','sh',SH,SH.map(s=>SHN[s]));chipRow('f-o','o',OUT,OUT.map(ol));chipRow('f-x','x',XS,XSL);
-  const bos=[...new Set(R.filter(r=>r.k=='i').map(r=>r.bo))].sort((a,b)=>R.filter(r=>r.bo==b).length-R.filter(r=>r.bo==a).length);
-  chipRow('f-bo','bo',bos);chipRow('f-st','st',[...Object.keys(STY),'Other']);chipRow('f-bl','bl',['blues','non blues'],['blues','not blues']);
-  $('f-fa').innerHTML=['5','4','3','2'].map(v=>`<button class="chip${F.fa.has(v)?' on':''}" data-fa="${v}" aria-pressed="${F.fa.has(v)}" title="at least ${v} out of 5">${stars(+v)} and up</button>`).join('')}
-const PRE=[['II–V to the III',{k:['c'],g:['III'],sh:['II-V-I','II-V']}],['II–V–I to the minor II',{k:['c'],g:['II'],m:['m'],sh:['II-V-I']}],['Dominants of the IV',{k:['c'],g:['IV'],sh:['V-I','V']}],['Tritone substitutes',{k:['c'],sh:['subV-I','II-subV-I']}],['Diminished = V7b9',{k:['c'],sh:['viio7-I']}],['Deceptive cadences',{k:['c'],o:['inganno V→VI','inganno V→bVI']}],['Evaded cadences',{k:['c'],o:['evitata']}],['IVm and bVII7',{k:['i'],bo:['IVm7','IVm6','IVm','bVII7']}]];
-$('presets').innerHTML=PRE.map((p,i)=>`<button class="chip" data-p="${i}">${esc(p[0])}</button>`).join('');
-$('presets').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=PRE[b.dataset.p][1];for(const k of['k','g','m','sh','o','x','bo','st','bl'])F[k]=new Set(p[k]||[]);update();if(location.hash=='#anthology'&&A.built)renderAnt()};
-$('f-fa').onclick=e=>{const b=e.target.closest('[data-fa]');if(!b)return;const v=b.dataset.fa;const on=F.fa.has(v);F.fa.clear();if(!on)F.fa.add(v);update()};
-document.querySelector('aside').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const s=F[b.dataset.k],v=b.dataset.v;s.has(v)?s.delete(v):s.add(v);if(b.dataset.k=='bo'&&s.size)F.k.add('i');update()});
-$('q').oninput=e=>{F.q=e.target.value.trim().toLowerCase();update()};
-$('reset').onclick=()=>{for(const k of['g','m','sh','o','x','bo','st','bl','fa'])F[k].clear();F.k=new Set(['c']);F.q='';$('q').value='';update()};
-function renderDist(){
-  const base=R.filter(r=>r.k=='c'&&match(r,'g'));const cnt={};base.forEach(r=>cnt[r.g]=(cnt[r.g]||0)+1);
-  const mx=Math.max(1,...Object.values(cnt));
-  if(!base.length||(F.k.size==1&&F.k.has('i'))){$('dist').hidden=true;return}$('dist').hidden=false;
-  $('dist').innerHTML='<div class="note" style="margin-bottom:6px">Where the filtered cadences go (click a degree to filter)</div>'+DEG.filter(d=>cnt[d]).map(d=>`<div class="row${F.g.has(d)?' sel':''}" data-gd="${d}" role="button" tabindex="0"><span class="g">${d}</span><span class="tr"><i style="width:${(cnt[d]/mx*100).toFixed(1)}%"></i></span><span class="c">${cnt[d].toLocaleString('en-US')}</span></div>`).join('')}
-$('dist').onclick=e=>{const r=e.target.closest('[data-gd]');if(!r)return;const d=r.dataset.gd;F.g.has(d)?F.g.delete(d):F.g.add(d);update()};
-function card(r,idx){
-  const cs=r.c.split('|'),ns=r.n.split('|'),ls=r.l.split('|');const t=T[r.t];
-  const tag=r.k=='c'?`<span class="tag">${esc(catName(r))}</span><span class="tag o">${esc(ol(r.o))}</span>`:`<span class="tag">${esc(catName(r))}</span>`;
-  return `<article class="card" data-i="${idx}"><div class="hd"><b>${esc(t[0])}</b><span class="fame" title="popularity ${t[6]} out of 5" aria-label="popularity ${t[6]} out of 5">${stars(t[6])}</span><span class="meta">${esc(keyName(r))} · bars ${r.e&&r.e>r.b?r.b+'–'+r.e:r.b}${r.s?' · section '+esc(r.s):''} · ${esc(t[2])}</span>${tag}</div>
-  <div class="staff">${cs.map((c,j)=>{const cx=r.a&&j==cs.length-1;return `<div class="ms${r.f===j?' focus':''}${cx?' ctx':''}" data-j="${j}" title="Play the chord"><div class="sym">${esc(sym(r,c))}</div><div class="num">${esc(ns[j])}</div><div class="loc">${cx?'→ goes here':esc(ls[j]||'')}</div></div>`}).join('')}</div>
-  <div class="acts"><button data-a="play">Play</button><button data-a="ctx">Tonic + cadence</button></div></article>`}
-function renderList(reset){if(reset){shown=0;$('list').innerHTML=''}
-  if(!view.length){$('list').innerHTML='<div class="empty">Nothing matches these filters. Remove a filter or clear them all.</div>';$('more').hidden=true;return}
-  const add=view.slice(shown,shown+30);$('list').insertAdjacentHTML('beforeend',add.map(i=>card(R[i],i)).join(''));shown+=add.length;$('more').hidden=shown>=view.length;$('more').textContent='Show more ('+(view.length-shown).toLocaleString('en-US')+')'}
-$('more').onclick=()=>renderList(false);
-function update(){view=[];R.forEach((r,i)=>{if(match(r))view.push(i)});renderFilters();renderDist();$('count').textContent=view.length.toLocaleString('en-US')+' entries';renderList(true)}
-let ac,master,live=[],timers=[];
-function audio(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();const comp=ac.createDynamicsCompressor();master=ac.createGain();master.gain.value=.9;master.connect(comp);comp.connect(ac.destination)}if(ac.state=='suspended')ac.resume();return ac}
-const mtof=m=>440*Math.pow(2,(m-69)/12);
-function chord(notes,t0,dur){const a=audio(),rel=Math.min(dur,2.2)+.6;notes.forEach((m,i)=>{const g=a.createGain(),f=a.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(i?2600:900,t0);f.frequency.exponentialRampToValueAtTime(i?900:400,t0+rel);const amp=i?.13:.22;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(amp,t0+.012);g.gain.exponentialRampToValueAtTime(amp*.35,t0+.35);g.gain.exponentialRampToValueAtTime(.0001,t0+rel);[['triangle',0],['sine',4]].forEach(([w,d])=>{const o=a.createOscillator();o.type=w;o.frequency.value=mtof(m);o.detune.value=d;o.connect(f);o.start(t0);o.stop(t0+rel+.05);live.push(o)});f.connect(g);g.connect(master)})}
-function stopAll(){live.forEach(o=>{try{o.stop()}catch(e){}});live=[];timers.forEach(clearTimeout);timers=[];document.querySelectorAll('.ms.now').forEach(e=>e.classList.remove('now'))}
-function tonicVoicing(r){const t=(tonicOf(r)+shiftOf(r)+12)%12,m=T[r.t][4]=='m';const iv=m?[3,7,10,14]:[4,7,11,14];const bass=40+((t-40)%12+12)%12;let prev=54;const up=iv.map(x=>{const pc=(t+x)%12;const n=prev+1+((pc-prev-1)%12+12)%12;prev=n;return n});return[bass,...up]}
-function playEntry(r,el,withTonic){stopAll();const a=audio(),spb=60/Number($('bpm').value);let t=a.currentTime+.08;const sh=shiftOf(r);
-  if(withTonic){chord(tonicVoicing(r),t,4*spb);t+=5*spb}
-  const start=t-a.currentTime;let acc=0;r.v.forEach((v,j)=>{const du=r.d[j]*spb;chord(v.map(x=>x+sh),t+acc,du);if(el){const ms=el.querySelectorAll('.ms')[j];timers.push(setTimeout(()=>{el.querySelectorAll('.ms').forEach(x=>x.classList.remove('now'));ms&&ms.classList.add('now')},(start+acc)*1000));timers.push(setTimeout(()=>ms&&ms.classList.remove('now'),(start+acc+du)*1000))}acc+=du})}
-$('list').onclick=e=>{const c=e.target.closest('.card');if(!c)return;const r=R[c.dataset.i];const b=e.target.closest('[data-a]');if(b){playEntry(r,c,b.dataset.a=='ctx');return}const m=e.target.closest('.ms');if(m){stopAll();chord(r.v[m.dataset.j].map(x=>x+shiftOf(r)),audio().currentTime+.02,1.6)}};
-$('bpm').oninput=e=>$('bpmo').textContent=e.target.value+' bpm';
-$('stop').onclick=stopAll;
-$('trans').onclick=()=>{transpose=!transpose;$('trans').classList.toggle('on',transpose);$('trans').setAttribute('aria-pressed',transpose);stopAll();renderList(true);if(Q.cur)showQ(true);if(A.built)renderAnt()};
-const Q={cur:null,ok:0,n:0,ans:null,mans:null,done:false};
-function qPool(){return view.filter(i=>R[i].k=='c')}
-function showQ(reveal){const r=Q.cur;if(!r)return;const pool=R.filter(x=>x.k=='c'&&match(x,'g'));const cnt={};pool.forEach(x=>cnt[x.g]=(cnt[x.g]||0)+1);
-  let opts=DEG.filter(d=>cnt[d]).sort((a,b)=>cnt[b]-cnt[a]).slice(0,8);if(!opts.includes(r.g))opts[opts.length?opts.length-1:0]=r.g;opts=DEG.filter(d=>opts.includes(d));
-  const askM=$('qmode').checked;
-  let h=`<div class="qopts">${opts.map(d=>`<button data-qd="${d}" class="${Q.done?(d==r.g?'ok':d==Q.ans?'no':''):(d==Q.ans?'on':'')}">${d}</button>`).join('')}</div>`;
-  if(askM)h+=`<div class="qopts">${['M','m'].map(m=>`<button data-qm="${m}" style="font-size:15px" class="${Q.done?(m==r.m?'ok':m==Q.mans?'no':''):(m==Q.mans?'on':'')}">${m=='M'?'major':'minor'}</button>`).join('')}</div>`;
-  h+=`<div class="acts"><button class="main" id="qcheck">Check</button></div><p class="note" id="qerr" style="color:var(--red)"></p>`;
-  if(Q.done)h+=`<p style="margin:6px 0">${Q.lastOk?'Correct.':'Not quite.'} It was <b>${esc(catName(r))}</b>, ${esc(ol(r.o))}.</p>`+card(r,R.indexOf(r));
-  $('qbody').innerHTML=h;$('qbody').className=''}
-function newQ(){const pool=qPool();if(!pool.length){$('qbody').innerHTML='<p class="note">No cadences match these filters: widen the selection.</p>';return}
-  Q.cur=R[pool[Math.floor(Math.random()*pool.length)]];Q.ans=null;Q.mans=null;Q.done=false;showQ();playEntry(Q.cur,null,true)}
-$('qnew').onclick=newQ;$('qagain').onclick=()=>{if(Q.cur)playEntry(Q.cur,null,true)};
-$('qbody').onclick=e=>{const d=e.target.closest('[data-qd]'),m=e.target.closest('[data-qm]');
-  if(Q.done){const c=e.target.closest('.card');if(c){const b=e.target.closest('[data-a]');if(b)playEntry(Q.cur,c,b.dataset.a=='ctx');const ms=e.target.closest('.ms');if(ms)chord(Q.cur.v[ms.dataset.j].map(x=>x+shiftOf(Q.cur)),audio().currentTime+.02,1.6)}return}
-  if(d){Q.ans=d.dataset.qd;showQ()}if(m){Q.mans=m.dataset.qm;showQ()}
-  if(e.target.id=='qcheck'){const askM=$('qmode').checked;if(!Q.ans||(askM&&!Q.mans)){$('qerr').textContent=askM&&Q.ans?'Choose major or minor too.':'Choose a degree first.';return}
-    Q.lastOk=Q.ans==Q.cur.g&&(!askM||Q.mans==Q.cur.m);Q.n++;if(Q.lastOk)Q.ok++;Q.done=true;$('qscore').textContent=Q.ok+' / '+Q.n;showQ()}};
-const A={built:false,forms:[],cur:null,page:0,ofilter:null};
-function formulaOf(r){if(r.k=='i')return'Interchange: '+r.bo;const n=r.n.split('|'),l=r.l.split('|');return n.filter((x,j)=>l[j]&&!['I','VI','bVI'].includes(l[j])).join(' → ')}
-function arrivalNum(r){const n=r.n.split('|');return n[n.length-1]}
-function outcomeOf(r){if(r.k=='i'){const n=r.n.split('|');return'borrowed from the parallel minor'+(n.length>2?', between '+n[0]+' and '+n[2]:'')}
-  const a=arrivalNum(r);switch(r.o){case'risolta':return'cadence resolving to '+a;case'evitata':return'evaded cadence (goes to '+a+')';case'turnaround':return'turnaround (back to the top)';case'vamp':return'vamp: the V goes back to the II';case'catena II–V':return'chain of parallel II–Vs (goes to '+a+')';default:return'deceptive cadence (goes to '+a+')'}}
-function buildFormulas(){const m=new Map();R.forEach((r,i)=>{const f=formulaOf(r);if(!f)return;if(!m.has(f))m.set(f,[]);m.get(f).push(i)});
-  A.forms=[...m.entries()].filter(e=>e[1].length>=3).sort((a,b)=>b[1].length-a[1].length);A.built=true;fillSel();
-  const pre=A.forms.findIndex(f=>f[0]=='#IVm7b5 → VII7');pickFormula(pre>=0?pre:0)}
-function fillSel(){const q=$('fq').value.trim().toLowerCase();const opts=A.forms.map((f,i)=>[f,i]).filter(([f])=>!q||f[0].toLowerCase().includes(q));
-  $('fsel').innerHTML=opts.map(([f,i])=>`<option value="${i}"${A.cur===i?' selected':''}>${esc(f[0])} — ${f[1].length.toLocaleString('en-US')} cases</option>`).join('')||'<option disabled>No formulas</option>';
-  if(opts.length&&!opts.some(([f,i])=>i===A.cur))pickFormula(opts[0][1])}
-function pickFormula(i){A.cur=i;A.page=0;A.ofilter=null;$('fsel').value=i;renderAnt()}
-const OLAB={'risolta':'resolved','evitata':'evaded','inganno V→VI':'deceptive V→VI','inganno V→bVI':'deceptive V→bVI','vamp':'vamp (back to the II)','catena II–V':'II–V chain','turnaround':'turnaround','prestito':'borrowed from minor'};
-function coarse(r){return r.k=='i'?'prestito':r.o}
-function exampleOrder(){const f=A.forms[A.cur];let ids=f[1];const mf=+$('fame').value;const strict=ids.filter(i=>T[R[i].t][6]>=mf);if(strict.length)ids=strict;if(A.ofilter)ids=ids.filter(i=>coarse(R[i])==A.ofilter);
-  const g=new Map();ids.forEach(i=>{const o=coarse(R[i]);if(!g.has(o))g.set(o,[]);g.get(o).push(i)});
-  const groups=[...g.values()].sort((a,b)=>b.length-a.length).map(l=>l.slice().sort((a,b)=>(T[R[b].t][6]-T[R[a].t][6])||((a*7919)%101-(b*7919)%101)));
-  const out=[],used=new Set();let k=0,left=true;while(left){left=false;for(const l of groups){if(k<l.length){left=true;const i=l[k];out.push(i)}}k++}
-  const res=[],seen=new Set();for(const i of out){const t=R[i].t;if(seen.has(t)&&res.length%3)continue;seen.add(t);res.push(i);if(res.length%3==0)seen.clear()}return res}
-function renderAnt(){const f=A.forms[A.cur];if(!f)return;const ids=f[1];const oc={};ids.forEach(i=>{const o=coarse(R[i]);oc[o]=(oc[o]||0)+1});
-  const top=Object.entries(oc).sort((a,b)=>b[1]-a[1]).slice(0,8);
-  $('fhead').innerHTML=`<div class="formula">${esc(f[0])}</div><div class="note" style="margin-bottom:8px">${ids.length.toLocaleString('en-US')} cases in the repertoire. Outcomes of this formula (click one to see only those):</div><div class="chips">${top.map(([o,c])=>`<button class="chip${A.ofilter==o?' on':''}" data-of="${esc(o)}">${esc(OLAB[o]||o)} · ${c}</button>`).join('')}${A.ofilter?'<button class="chip" data-of="">all outcomes</button>':''}</div>`;
-  const ord=exampleOrder();const pageIds=ord.slice(A.page*3,A.page*3+3);
-  $('exlist').innerHTML=pageIds.map((i,j)=>{const r=R[i];return `<p class="excap"><b>Example ${A.page*3+j+1}</b> · bars ${r.e&&r.e>r.b?r.b+'–'+r.e:r.b} · <b>${esc(outcomeOf(r))}</b></p>`+card(r,i)}).join('')||'<div class="empty">No examples.</div>';
-  $('exmore').hidden=ord.length<=3;$('exmore').textContent=(A.page+1)*3>=ord.length?'Start again from the first examples':'3 more examples'}
-$('fq').oninput=fillSel;$('fame').onchange=()=>{A.page=0;stopAll();renderAnt()};$('fsel').onchange=e=>pickFormula(+e.target.value);
-$('fhead').onclick=e=>{const b=e.target.closest('[data-of]');if(!b)return;A.ofilter=b.dataset.of||null;A.page=0;renderAnt()};
-$('exmore').onclick=()=>{const n=exampleOrder().length;A.page=(A.page+1)*3>=n?0:A.page+1;stopAll();renderAnt()};
-$('exlist').onclick=e=>{const c=e.target.closest('.card');if(!c)return;const r=R[c.dataset.i];const b=e.target.closest('[data-a]');if(b){playEntry(r,c,b.dataset.a=='ctx');return}const m=e.target.closest('.ms');if(m){stopAll();chord(r.v[m.dataset.j].map(x=>x+shiftOf(r)),audio().currentTime+.02,1.6)}};
-function route(){const h=location.hash.slice(1);const v=h=='quiz'?'quiz':h=='anthology'?'antologia':'esplora';
-  for(const x of['esplora','quiz','antologia']){$('v-'+x).hidden=x!=v;$('tab-'+x).classList.toggle('on',x==v)}
-  document.querySelector('aside').style.display=v=='antologia'&&window.innerWidth>=900?'none':'';
-  document.querySelector('.wrap').style.gridTemplateColumns=v=='antologia'&&window.innerWidth>=900?'minmax(0,1fr)':'';
-  if(v=='antologia'&&R.length&&!A.built)buildFormulas()}
-$('tab-quiz').onclick=()=>{location.hash='quiz'};$('tab-esplora').onclick=()=>{location.hash='explore'};$('tab-antologia').onclick=()=>{location.hash='anthology'};
-window.addEventListener('hashchange',route);route();
-if(window.innerWidth<900)$('fd').open=false;
-Promise.all([fetch('tunes.json').then(r=>r.json()),fetch('cadenze.json').then(r=>r.json())]).then(([t,r])=>{T=t;R=r;
-  const nc=R.filter(x=>x.k=='c').length,ni=R.length-nc;
-  $('sub').textContent=`${nc.toLocaleString('en-US')} cadences and ${ni.toLocaleString('en-US')} modal-interchange chords from ${T.length.toLocaleString('en-US')} jazz standards. Under each chord symbol: its degree in the tune's key and, in red, its function in the target key. Click a chord symbol to hear it.`;
-  update();route()}).catch(()=>{$('sub').textContent='Could not load the catalogue. Reload the page.'});
-}
-</script>
+    </div>
+  </section>
+
+  <section id="v-tune" hidden>
+    <div class="panel">
+      <h2>Explore a whole tune <button class="q" data-help="tune" aria-label="Help: whole tune">?</button></h2>
+      <input type="search" id="t-q" placeholder="Type a title: Stella By Starlight, Autumn Leaves, Solar…" aria-label="Find a tune" autocomplete="off">
+      <div class="sugg" id="t-sugg"></div>
+    </div>
+    <div id="t-body"></div>
+  </section>
+  <p class="note">Data: JazzStandards (iReal Pro), Jazz Harmony Treebank (Harasim et al., 2020), Tom Lord discography. The analysis is automatic: read it with a critical eye.</p>
+</main>
+<div id="toast" hidden></div>
+<div id="help" hidden role="dialog" aria-modal="true" aria-labelledby="help-t"><div class="box"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><h3 id="help-t"></h3><button id="help-x" aria-label="Close">✕</button></div><div id="help-b"></div></div></div>
+<script src="app.js"></script>
 </body>
 </html>

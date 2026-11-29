@@ -2,12 +2,12 @@
 
 A teaching tool for listening to and analysing the harmony of jazz standards.
 
-- **Explore**: more than 23,000 cadences and 2,700 modal-interchange chords from 1,382 standards, filterable by target key, shape (II–V–I, subV, viio7…), outcome (resolved, evaded, deceptive, vamp…), tensions on the V, style and how well known the tune is.
-- **Example anthology**: pick a formula (e.g. `#IVm7b5 → VII7`) and get 2–3 bar passages from well-known tunes, chosen to show different outcomes.
-- **Ear-training quiz**: you hear the tonic, then a cadence; you name the degree it goes to.
-- Every chord and cadence can be played, and everything can be transposed to C major / A minor for movable-do work.
+- **Three levels**: *Beginner* (six common cadences, examples from famous tunes, a quiz with few choices), *Intermediate* (example anthology by formula, quiz on chosen target degrees), *Expert* (the whole catalogue of 23,000+ cadences and 2,700 modal-interchange chords with every filter, anthology, quiz built from the filters).
+- **Explore a whole tune, bar by bar**: every one of the 1,382 tunes, with a colour-coded analysis (II, V that resolves, V that does not resolve, backdoor) and secondary keys; for about 140 tunes with an expert tree, a *structure* view with chord weight, progressive reduction and arrows to each chord's goals.
+- A reference **tonic** before each cadence, clearly marked as a reference; **Replay II–V only** in the quiz; **?** buttons with help everywhere.
+- Every chord can be played, and everything can be transposed to C major / A minor for movable-do work.
 
-The site is static: `index.html` loads `tunes.json` (tunes) and `cadenze.json` (catalogue). To update it, just replace these files.
+The site is static: `index.html` and `app.js` load `tunes.json` (tunes), `cadenze.json` (cadence catalogue), and, for the whole-tune view, `songs.json` (all tunes bar by bar) and `trees.json` (expert trees). To update it, just replace these files.
 
 ## How to read the analysis
 
