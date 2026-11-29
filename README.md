@@ -21,6 +21,7 @@ The analysis is generated automatically by rules (II–V, secondary dominants, t
 
 - **Chord changes**: the JazzStandards repository (JSON format), with data from the [iReal Pro](https://www.irealpro.com/main-playlists) playlists.
 - **Rule checking**: D. Harasim, C. Finkensiep, P. Ericson, T. J. O'Donnell, M. Rohrmeier (2020), *The Jazz Harmony Treebank*, Proceedings of ISMIR 2020, pp. 207–215. Licence CC BY-NC-SA 4.0.
+- **Hierarchical analysis**: M. Rohrmeier (2020), *The syntax of jazz harmony*, Music Theory and Analysis 7(1); perceptual study: G. Cecchetti, S. A. Herff, C. Finkensiep, D. Harasim, M. A. Rohrmeier (2023), *Hearing functional harmony in jazz*, Musicae Scientiae 27(3), doi:10.1177/10298649221122245.
 - **Tune popularity** (1–5 score): levels 5 and 4 from the number of recordings in the Tom Lord discography (table published by umsl.edu), plus a curated list; levels 3–1 are estimated from the composer.
 - The chord representation is modelled on the Hooktheory dataset.
 
