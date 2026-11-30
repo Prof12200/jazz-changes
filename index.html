@@ -200,6 +200,15 @@ svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .gr{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px}.gr.now{outline:2px solid var(--red)}
 .gplay{flex-shrink:0;background:var(--ink);color:var(--bg);border-color:var(--ink)}.gb{font:700 19px var(--serif);color:var(--iiI)}.gc{font:600 16px var(--serif);margin-top:2px}
 .gtab{border-collapse:collapse;font-size:14px;width:100%}.gtab th,.gtab td{border:1px solid var(--line);padding:6px 8px;text-align:left}.gtab td:nth-child(2){font-weight:700;color:var(--iiI)}
+.qintro{border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--paper)}.qintro ol{margin:8px 0;padding-left:20px}.qintro li{margin:4px 0}
+.qprompt{font-weight:600;margin:6px 0}.qopts button small{display:block;font:400 11px Inter;color:var(--mute)}
+.rate{display:inline-flex;gap:4px}.rate button{min-height:36px;min-width:40px;padding:0 8px;font-size:17px;filter:grayscale(1);opacity:.55}.rate button.on{filter:none;opacity:1;border-color:var(--ink)}
+.sep{width:1px;align-self:stretch;background:var(--line);margin:0 4px}
+.fb{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
+.fbb{min-height:32px;padding:0 8px;font-size:12px;gap:4px;display:inline-flex;align-items:center;border-radius:999px;background:transparent;color:var(--mute)}.fbb.on{background:var(--chip);color:var(--ink);border-color:var(--ink)}
+.qtl{margin:4px 0 10px}.qtlr{display:flex;gap:4px;flex-wrap:wrap}.qbar{min-width:38px;height:32px;display:grid;place-items:center;border:1px solid var(--line);border-radius:6px;font:600 13px Inter;color:var(--mute);background:var(--paper)}
+.qbar.qq{border:2px solid #D85A30;color:#993C1D;font-size:16px}.qbar.now{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:700px){.fbb .fbl{display:none}}
 .menub{font-size:22px;min-width:46px;min-height:46px}
 .lhead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}.lhead h2{margin:0}
 .lvls{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 6px}.lvlb{font:500 14px Inter;min-height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:7px}
@@ -328,6 +337,7 @@ svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
 /* safety net: if the script does not start (old copy in the browser cache, upload still in progress), say so instead of showing empty buttons */
 window.addEventListener('load',()=>setTimeout(()=>{const b=document.getElementById('nav-learn');if(b&&!b.textContent.trim()){const d=document.createElement('div');d.style.cssText='margin:24px max(4vw,16px);padding:16px 18px;border:2px solid #c0392b;border-radius:12px;background:#fff;font:15px/1.5 Inter,system-ui,sans-serif';d.innerHTML='<b>La pagina non si è caricata del tutto.</b> Ricaricala forzando l’aggiornamento: <b>Cmd+Shift+R</b> (Mac) o <b>Ctrl+F5</b> (Windows). Se hai appena aggiornato il sito, attendi un paio di minuti.<br><b>The page did not finish loading.</b> Force a reload: <b>Cmd+Shift+R</b> / <b>Ctrl+F5</b>. If the site was just updated, wait a couple of minutes.';document.querySelector('header').after(d)}},2500));
 </script>
-<script src="app.js?v=2026-11-30k"></script>
+<script src="config.js?v=2026-11-30p"></script>
+<script src="app.js?v=2026-11-30p"></script>
 </body>
 </html>
