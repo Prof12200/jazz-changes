@@ -151,53 +151,139 @@ svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .step.done{border-color:#2f8f4e;color:#1d6b37}
 .step.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .lesson-intro{font-size:15px;max-width:75ch;margin:2px 0 6px}
+.staffwrap{overflow-x:auto}.staff-svg{width:100%;min-width:640px;display:block}
+.staff-svg .sl{stroke:var(--ink);stroke-width:1;opacity:.55}.staff-svg .clef{font:62px 'Noto Music','Bravura','Apple Symbols','Segoe UI Symbol',serif;fill:var(--ink)}
+.staff-svg .csym{font:600 17px var(--serif);fill:var(--ink)}.staff-svg .acc{font:18px 'Noto Music','Apple Symbols','Segoe UI Symbol',serif;fill:var(--ink)}
+.staff-svg .nh{fill:var(--ink);stroke:var(--ink);stroke-width:1.2}.staff-svg .nh.open{fill:var(--paper)}.staff-svg .stem{stroke:var(--ink);stroke-width:1.3}.staff-svg .dot{fill:var(--ink)}.staff-svg .tie{stroke:var(--ink);stroke-width:1.1}
+.staff-svg .nh.vB,.staff-svg .stem.vB,.staff-svg .dot.vB{stroke:var(--iiI)}.staff-svg .nh.vB:not(.open),.staff-svg .dot.vB{fill:var(--iiI)}
+.staff-svg .gt{cursor:pointer}.staff-svg .gt.now .nh,.staff-svg .gt.now .stem{stroke:var(--red)}.staff-svg .gt.now .nh:not(.open){fill:var(--red)}.staff-svg .gt.now .csym{fill:var(--red)}
+.c5h{font:700 20px var(--serif);margin:0 0 4px}.c5wrap{max-width:560px;margin:8px auto 0}.c5{width:100%;display:block}
+.c5ring{fill:none;stroke:var(--line);stroke-width:1}.c5k circle{fill:var(--paper);stroke:var(--line);stroke-width:1.2}.c5k text{font:600 14px Inter;text-anchor:middle;fill:var(--mute)}
+.c5k.vis circle{fill:#d5f0e6;stroke:var(--teal)}.c5k.vis text{fill:var(--teal)}.c5k.cur circle{fill:var(--teal);stroke:var(--teal)}.c5k.cur text{fill:#fff}
+.c5k circle.home{fill:none;stroke:var(--ink);stroke-width:1.4}.c5k circle.evr{fill:none;stroke:#D85A30;stroke-width:1.6;stroke-dasharray:4 3}.c5k.ev text{fill:#993C1D}
+.c5arr{fill:none;stroke:#D85A30;stroke-width:2.2;stroke-linecap:round}.c5arr.dash{stroke-dasharray:5 4}
+.c5lab{font:600 11px Inter;fill:var(--teal);text-anchor:middle}.c5lab.ev{fill:#993C1D;font-style:italic}.c5c{font:700 24px var(--serif);text-anchor:middle;fill:var(--ink)}.c5c2{font:13px Inter;text-anchor:middle;fill:var(--mute)}
+.menul{display:flex;flex-direction:column;gap:8px}.menul button{text-align:left;min-height:48px;font-size:16px}
+.top{flex-wrap:nowrap;align-items:flex-start}
+.dob{display:inline-flex;align-items:center;gap:8px;font:500 14px Inter;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.dob .ds{display:none}.dots{color:var(--red);letter-spacing:1px;font-size:13px}
+.dob .sw{width:30px;height:18px;border-radius:9px;background:var(--line);position:relative;transition:background .15s}.dob .sw::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
+.dob[aria-pressed="true"]{border-color:var(--teal);color:var(--teal)}.dob[aria-pressed="true"] .sw{background:var(--teal)}.dob[aria-pressed="true"] .sw::after{left:14px}
+.c5grid{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:18px;align-items:start;margin-top:8px}.c5grid .c5wrap{margin:0 auto;width:100%}
+.c5side{position:sticky;top:12px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--paper)}
+.c5side .acts{flex-wrap:nowrap}.c5side .acts .main{flex:1;padding:0 10px}.c5now{margin-top:12px;min-height:130px}.c5sym{font:700 44px/1.1 var(--serif);margin:4px 0}.c5bk{font:600 20px var(--serif)}.c5key{margin-top:10px;font-size:14px;color:var(--mute)}.c5key b{color:var(--ink)}
+@media(max-width:760px){.c5grid{grid-template-columns:1fr}.c5side{position:static;order:-1}}
+.brand{color:inherit;text-decoration:none}
+.homeh{font:700 26px var(--serif);margin:4px 0 16px}.homeg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.homec{display:flex;flex-direction:column;gap:8px;padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);text-decoration:none;min-height:150px}
+.homec:hover{border-color:var(--ink)}.homec b{font:700 24px var(--serif)}.homec span:last-child{color:var(--mute);font-size:15px;line-height:1.45}.hi{font:600 22px var(--serif);color:var(--red)}
+.contc{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 18px;border:2px solid var(--teal);border-radius:14px;background:var(--paper);margin-bottom:16px}.contc b{font-size:16px}
+.path{display:flex;align-items:flex-start;margin:16px 0 18px;overflow-x:auto;padding-bottom:4px}
+.pn{flex:1;min-width:92px;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;min-height:0;cursor:pointer;position:relative;color:var(--ink)}
+.pn::before{content:'';position:absolute;top:17px;left:-50%;right:50%;height:3px;background:var(--line);z-index:0}.pn:first-child::before{display:none}.pn.done::before,.pn.done+.pn::before{background:var(--teal)}
+.pn.on{background:none!important;border:0}.pn .c{position:relative;z-index:1;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 14px Inter;background:var(--paper);border:2px solid var(--line)}
+.pn.done .c{background:var(--teal);border-color:var(--teal);color:#fff}.pn.on .c{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.pn .t{font:600 13px Inter;text-align:center}.pn .p{font-size:12px;color:var(--mute)}.pn.on .t{color:var(--ink)}
+.lesson{padding-top:0}.ltabs{display:flex;gap:0;border-bottom:1px solid var(--line);margin:0 -20px 14px;padding:0 12px;overflow-x:auto}
+.ltabs button{flex-shrink:0;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;min-height:46px;color:var(--mute);white-space:nowrap}.ltabs button.on{color:var(--ink);border-bottom-color:var(--ink);background:none}.ltabs button.done{color:var(--teal)}
+.stepsw{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.stepsw button{border-radius:999px}.stepsw button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.stepsw button.done:not(.on){border-color:var(--teal);color:var(--teal)}
+.linkb{border:0;background:none;padding:0;min-height:0;color:var(--red);text-decoration:underline;font-size:14px;cursor:pointer}
+.crumb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px;font-size:14px;color:var(--mute)}.crumb button{border:0;background:none;padding:0 2px;min-height:32px;color:var(--red);text-decoration:underline}.crumb b{color:var(--ink)}
+.vbtn{width:auto;padding:0 10px;gap:6px}.vbtn .vl{font-size:12px}
+.anlay{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}.anside{position:sticky;top:10px}
+.anside .c5wrap{max-width:none}.anside .c5grid{grid-template-columns:1fr;gap:10px}.anside .c5side{position:static}
+@media(max-width:1100px){.anlay{grid-template-columns:1fr}.anside{position:static}}
+#p-play{min-width:120px;white-space:nowrap}#bpmb{white-space:nowrap;padding:0 6px}#player #p-now{white-space:nowrap!important}#bpmb{display:none}
+@media(max-width:700px){.homeg{grid-template-columns:1fr}.homec{min-height:0}.dob .dl{display:none}.dob .ds{display:inline}.dob{padding:0 10px}#player{flex-wrap:nowrap}#player .tempo{display:none}#player.showtempo{flex-wrap:wrap}#player.showtempo .tempo{display:flex;align-items:center;gap:8px;flex-basis:100%}#bpmb{display:inline-flex}#p-play{min-width:0;width:48px}#p-play .pl{display:none}.vbtn .vl{display:none}}
+.gtoc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}.gtoc a{font-size:13px;padding:6px 10px;border-radius:999px;background:var(--chip);color:var(--ink);text-decoration:none}
+.gsec h3{font:700 20px var(--serif);margin:0 0 6px}.gsec>p{max-width:80ch;margin:0 0 12px}.gex{display:flex;flex-direction:column;gap:10px}
+.gr{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px}.gr.now{outline:2px solid var(--red)}
+.gplay{flex-shrink:0;background:var(--ink);color:var(--bg);border-color:var(--ink)}.gb{font:700 19px var(--serif);color:var(--iiI)}.gc{font:600 16px var(--serif);margin-top:2px}
+.gtab{border-collapse:collapse;font-size:14px;width:100%}.gtab th,.gtab td{border:1px solid var(--line);padding:6px 8px;text-align:left}.gtab td:nth-child(2){font-weight:700;color:var(--iiI)}
+.menub{font-size:22px;min-width:46px;min-height:46px}
+.lhead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}.lhead h2{margin:0}
+.lvls{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 6px}.lvlb{font:500 14px Inter;min-height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.lvlb.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.lvlb.done:not(.on){border-color:var(--teal);color:var(--teal)}
+.ln{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--chip);color:var(--ink);font:700 12px Inter}.lvlb.on .ln{background:var(--bg);color:var(--ink)}
+.lvdone{margin:0;font-weight:600;color:var(--teal);flex-basis:100%}.lvtag{color:var(--mute)}
+.libg{margin-top:18px}.libg h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font:700 18px var(--serif)}
+.prof{margin-top:10px}.prof summary{cursor:pointer;color:var(--mute);font-size:14px}.prof table{border-collapse:collapse;margin-top:8px;font-size:13px}.prof td{padding:2px 10px 2px 0}
+.bar10{display:inline-flex;gap:2px}.bar10 i{display:inline-block;width:9px;height:10px;border-radius:2px;background:var(--chip)}.bar10 i.on{background:var(--teal)}
+.badge{display:inline-flex;align-items:center;gap:6px;font:600 13px Inter;padding:3px 10px;border-radius:999px;background:var(--chip)}
+.tc.tx{flex:1;min-width:0;border-radius:6px;padding:3px;display:flex;flex-direction:column;gap:2px;border:1.5px solid transparent}
+.tc.tx .tin{width:100%;min-width:0;font:600 17px var(--serif);padding:6px 6px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.tc.tx.r-ii{background:var(--ii)}.tc.tx.r-v{background:var(--v)}.tc.tx.r-vn{background:var(--v);border:1.5px dashed #D85A30}.tc.tx.r-bd{background:var(--bd)}.tc.tx.r-bl{background:var(--v)}.tc.tx.r-o{background:var(--o)}
+.tc.tx.ok .tin{border:2px solid #1D9E75;background:#e1f5ee}.tc.tx.half .tin{border:2px solid #BA7517;background:#faeeda}.tc.tx.no .tin{border:2px solid #E24B4A;background:#fcebeb}
+.tc.tx.now{outline:2px solid var(--red)}.txh{font:12px Inter;color:var(--mute);padding-left:4px}.txsol{font:600 14px var(--serif);color:var(--red);padding-left:4px}
+.palette{margin-top:10px;display:flex;flex-direction:column;gap:6px}.palette div{display:flex;flex-wrap:wrap;gap:4px}.palette button{min-height:34px;padding:0 10px;font:600 14px var(--serif)}
+.keymap span{display:grid;place-items:center;font:600 12px Inter;color:var(--ink);border-right:1px solid var(--paper)}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.ms{flex-basis:96px}.sym{font-size:20px}#player .keys,#player label{display:none}#player .now{flex-basis:calc(100% - 110px)}#bpm{flex:1}h1{flex-basis:100%}h1 small{font-size:13px}#settings .lbl,#about{font-size:14px}#settings .lbl{display:none}}
+@media(max-width:600px){.tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.ms{flex-basis:96px}.sym{font-size:20px}#player .keys,#player label{display:none}#player .now{flex-basis:calc(100% - 110px)}#bpm{flex:1}h1 small{font-size:13px}#settings .lbl,#about{font-size:14px}#settings .lbl{display:none}}
 @media(prefers-reduced-motion:no-preference){.ms,.tch{transition:background .15s}}
 </style>
 </head>
 <body>
 <header>
   <div class="top">
-    <h1>Jazz Changes<small data-t="subtitle"></small></h1>
-    <button id="about" class="ghost" data-t="about"></button>
-    <button id="settings" aria-haspopup="dialog"><span aria-hidden="true">⚙</span><span class="lbl" data-t="settings"></span></button>
+    <h1><a href="#home" class="brand">Jazz Changes</a><small data-t="subtitle"></small></h1>
+    <button class="dob" id="nav-do" aria-pressed="false"><span class="sw" aria-hidden="true"></span><span id="nav-do-l"></span></button>
+    <button id="menu" class="ico menub" aria-haspopup="dialog"><span aria-hidden="true">☰</span></button>
   </div>
   <nav class="levels">
-    <button class="lvl" id="nav-beginner" data-t="beginner"></button>
-    <button class="lvl" id="nav-intermediate" data-t="intermediate"></button>
-    <button class="lvl" id="nav-expert" data-t="expert"></button>
-    <button class="lvl quizb" id="nav-quiz"><span aria-hidden="true">🎧 </span><span data-t="quiz"></span></button>
-    <span style="flex:1"></span>
-    <button class="whole" id="nav-tune" data-t="wholeTune"></button>
+    <button class="lvl" id="nav-learn" data-t="pLearn"></button>
+    <button class="lvl" id="nav-cad" data-t="pCad"></button>
+    <button class="lvl" id="nav-tunes" data-t="pTunes"></button>
   </nav>
 </header>
 <main>
   <p class="note" id="loading" data-t="loading"></p>
 
-  <section id="v-beginner" hidden>
-    <h2 data-t="bTitle"></h2>
-    <p class="hint" data-t="bHint"></p>
-    <div class="steps" id="b-steps"></div>
-    <div class="panel" id="b-lesson"></div>
-    <div id="b-ex"></div>
-    <p class="acts"><button id="b-prev" class="ghost" data-t="prev3"></button><button id="b-more" data-t="more3"></button></p>
-    <div class="panel" style="margin-top:20px"><h2 data-t="lessonQuiz"></h2><p class="hint" id="b-qhint"></p><div id="b-quiz"></div></div>
+  <section id="v-home" hidden>
+    <h2 class="homeh" data-t="homeTitle"></h2>
+    <div id="h-cont"></div>
+    <div class="homeg">
+      <a class="homec" href="#learn"><span class="hi" aria-hidden="true">①</span><b data-t="pLearn"></b><span data-t="homeLearn"></span></a>
+      <a class="homec" href="#cadences"><span class="hi" aria-hidden="true">②</span><b data-t="pCad"></b><span data-t="homeCad"></span></a>
+      <a class="homec" href="#tunes"><span class="hi" aria-hidden="true">③</span><b data-t="pTunes"></b><span data-t="homeTunes"></span></a>
+    </div>
   </section>
 
-  <section id="v-intermediate" hidden>
-    <div class="tabs"><button id="i-tab-a" class="on" data-t="anthology"></button><button id="i-tab-q" data-t="quiz"></button></div>
-    <div id="i-ant"></div>
-    <div id="i-qz" hidden><div class="panel"><h2 data-t="quiz"></h2><p class="hint" data-t="iQuizHint"></p><div class="chips" id="i-qdeg"></div><div class="chips" style="margin-top:8px" id="i-qout"></div><div id="i-quiz"></div></div></div>
+  <section id="v-learn" hidden>
+    <div class="lhead"><h2 data-t="lTitle"></h2><span class="seg" id="l-mode"></span></div>
+    <p class="hint" id="l-hint"></p>
+    <div id="l-guided">
+      <div class="path" id="l-path"></div>
+      <div class="panel lesson" id="l-lesson">
+        <div class="ltabs" id="l-steps" role="tablist"></div>
+        <div id="l-head"></div>
+        <div class="stepsw" id="l-stepsw"></div>
+      </div>
+      <div id="l-exwrap">
+        <div id="l-ex"></div>
+        <p class="acts"><button id="l-prev" class="ghost" data-t="prev3"></button><button id="l-more" data-t="more3"></button><span style="flex:1"></span><button class="main" id="l-toquiz" data-t="toQuiz"></button></p>
+      </div>
+      <div id="l-qwrap" hidden><div class="panel"><h2 data-t="lessonQuiz"></h2><p class="hint" id="l-qhint"></p><div id="l-quiz"></div></div></div>
+    </div>
+    <div id="l-free" hidden>
+      <div class="panel">
+        <h3 data-t="fTuneDiff"></h3><div class="chips" id="lf-d"></div>
+        <div class="acts" style="margin-top:12px"><label class="note" for="lf-n" data-t="fHowMany"></label><select id="lf-n" style="width:auto"></select><label class="note" for="lf-c" data-t="fCadLevel"></label><select id="lf-c" style="width:auto"></select></div>
+        <p class="note" id="lf-count" style="margin:10px 0 0"></p>
+      </div>
+      <div id="lf-ex"></div>
+      <p class="acts"><button id="lf-prev" class="ghost" data-t="prev3"></button><button id="lf-more" data-t="more3"></button></p>
+      <div class="panel" style="margin-top:20px"><h2 data-t="quiz"></h2><p class="hint" data-t="iQuizHint"></p><div id="lf-quiz"></div></div>
+    </div>
   </section>
 
-  <section id="v-expert" hidden>
-    <div class="tabs"><button id="e-tab-x" class="on" data-t="catalogue"></button><button id="e-tab-a" data-t="anthology"></button><button id="e-tab-q" data-t="quiz"></button><span class="note" id="count"></span></div>
-    <div class="wrap" id="e-x">
+<section id="v-cad" hidden>
+    <h2 data-t="cTitle"></h2><p class="hint"><span data-t="cHint"></span> <button class="linkb" data-help="howCad" data-t="howWorks"></button></p>
+    <div class="tabs"><button id="e-tab-a" class="on" data-t="tabFormula"></button><button id="e-tab-x" data-t="tabFilters"></button><button id="e-tab-q" data-t="quiz"></button></div>
+    <div id="e-x" hidden><div class="acts" style="margin-bottom:10px"><span class="note" id="count"></span><span style="flex:1"></span><label class="note" for="e-sort" data-t="sortBy"></label><select id="e-sort" style="width:auto"></select></div><div class="wrap">
       <aside>
         <input type="search" id="q" data-tp="searchTune">
-        <details id="fd" open><summary style="cursor:pointer;font-weight:600;margin-top:14px" data-t="filters"></summary>
         <h3 data-t="fQuick"></h3><div class="chips" id="presets"></div>
+        <details id="fd"><summary style="cursor:pointer;font-weight:600;margin-top:14px" data-t="moreFilters"></summary>
         <h3 data-t="fKind"></h3><div class="chips" id="f-k"></div>
         <h3 data-t="fTarget"></h3><div class="chips" id="f-g"></div>
         <h3 data-t="fMode"></h3><div class="chips" id="f-m"></div>
@@ -212,26 +298,36 @@ svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
         </details>
       </aside>
       <div><div id="list"></div><p><button id="more" hidden></button></p></div>
-    </div>
-    <div id="e-a" hidden></div>
-    <div id="e-q" hidden><div class="panel"><h2 data-t="quiz"></h2><p class="hint" data-t="eQuizHint"></p><label class="note" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="e-qmode"> <span data-t="askMode"></span></label><div id="e-quiz"></div></div></div>
+    </div></div>
+    <div id="e-a"></div>
+    <div id="e-q" hidden><div class="panel"><h2 data-t="quiz"></h2><p class="hint" id="e-qhint"></p><label class="note" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="e-qmode"> <span data-t="askMode"></span></label><div id="e-quiz"></div></div></div>
   </section>
 
-  <section id="v-tune" hidden>
-    <div class="panel"><h2 data-t="tuneTitle"></h2><p class="hint" data-t="tuneHint"></p>
-      <input type="search" id="t-q" data-tp="typeTitle" autocomplete="off"><div class="sugg" id="t-sugg"></div></div>
+  <section id="v-guide" hidden>
+    <h2 data-t="guideTitle"></h2>
+    <div id="g-body"></div>
+  </section>
+
+  <section id="v-tunes" hidden>
+    <div class="panel" id="lib"><h2 data-t="tuneTitle"></h2><p class="hint"><span data-t="tuneHintS"></span> <button class="linkb" data-help="howTunes" data-t="howWorks"></button></p>
+      <input type="search" id="t-q" data-tp="typeTitle" autocomplete="off"><div class="chips" id="lib-lv" style="margin-top:10px"></div><div id="lib-list"></div></div>
+    <nav class="crumb" id="t-crumb" hidden aria-label="breadcrumb"></nav>
     <div id="t-body"></div>
   </section>
   <p class="note" data-t="footer"></p>
 </main>
 <div id="player" role="region" aria-label="Player">
-  <button id="p-stop" aria-label="Stop">■</button><button id="p-replay" aria-label="Replay">↻</button>
+  <button id="p-play" class="main"></button><button id="p-replay" aria-label="Replay">↻</button>
   <div class="now" id="p-now"></div>
-  <label class="note" for="bpm" data-t="tempo"></label><input type="range" id="bpm" min="60" max="220" step="5" value="110" style="width:120px"><span id="bpmo" class="note" style="min-width:56px">110 bpm</span>
-  <span class="keys"><kbd>Space</kbd> <kbd>T</kbd> <kbd>R</kbd> <kbd>A</kbd> <kbd>←</kbd><kbd>→</kbd> <kbd>Esc</kbd></span>
+  <button id="bpmb" class="ghost" aria-expanded="false"></button><span class="tempo"><label class="note" for="bpm" data-t="tempo"></label><input type="range" id="bpm" min="60" max="220" step="5" value="110" style="width:120px"><span id="bpmo" class="note" style="min-width:56px">110 bpm</span></span>
+  <span class="keys"><kbd>Space</kbd> <kbd>T</kbd> <kbd>R</kbd> <kbd>A</kbd> <kbd id="kbd-do">D</kbd> <kbd>←</kbd><kbd>→</kbd> <kbd>Esc</kbd></span>
 </div>
 <div id="toast" hidden></div>
 <div id="help" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="help-t"><div class="box"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><h3 id="help-t"></h3><button id="help-x" aria-label="Close">✕</button></div><div id="help-b"></div></div></div>
-<script src="app.js"></script>
+<script>
+/* safety net: if the script does not start (old copy in the browser cache, upload still in progress), say so instead of showing empty buttons */
+window.addEventListener('load',()=>setTimeout(()=>{const b=document.getElementById('nav-learn');if(b&&!b.textContent.trim()){const d=document.createElement('div');d.style.cssText='margin:24px max(4vw,16px);padding:16px 18px;border:2px solid #c0392b;border-radius:12px;background:#fff;font:15px/1.5 Inter,system-ui,sans-serif';d.innerHTML='<b>La pagina non si è caricata del tutto.</b> Ricaricala forzando l’aggiornamento: <b>Cmd+Shift+R</b> (Mac) o <b>Ctrl+F5</b> (Windows). Se hai appena aggiornato il sito, attendi un paio di minuti.<br><b>The page did not finish loading.</b> Force a reload: <b>Cmd+Shift+R</b> / <b>Ctrl+F5</b>. If the site was just updated, wait a couple of minutes.';document.querySelector('header').after(d)}},2500));
+</script>
+<script src="app.js?v=2026-11-30k"></script>
 </body>
 </html>
