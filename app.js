@@ -44,7 +44,7 @@ tabFormula:'By category',tabFilters:'With filters',moreFilters:'More filters',tu
 playBtn:'Play',stopBtn:'Stop',ready:'Ready:',lastPlayed:'Last played:',fromBar:b=>`from bar ${b}`,playHint:'▶ in the player at the bottom plays from the selected chord.',
 diffN:n=>`Difficulty ${n}/5`,eQuizHintN:n=>`Questions on the ${n} cadences selected in “With filters”.`,c5TitleS:'Circle of fifths',c5Zoom:'Enlarge the circle',lastCad:'Last cadence',
 voListen:'Listen to:',voBassS:'bass + line',voOnlyS:'line only',guideTitle:'Guide to Berklee notation',gIntro:'How chords are labelled in this site, with examples in C major (or A minor). Press ▶ to hear the tonic and then the progression.',gCmpT:'Berklee and the other notations',gCmpP:'The same cadence in the four notations you can choose in the settings.',gChords:'Chords',gClassical:'Classical',gLocal:'Local key',inAm:'in A minor',rateLabel:'Your rating',rateUp:'I like it: add to my favourites',rateDown:'Not for me: leave it out of the exercises',favs:'Favourites',disliked:'Not for me',noFav:'No favourites yet: open a tune and click ☆ to add it.',favAdd:'Add to favourites',favOn:'Favourite',onlyFavs:'only my favourites',fbLabel:'Your feedback',fb_like:'I like it',fb_hard:'Too hard',fb_easy:'Too easy',fb_unclear:'Unclear cadence',fbUnclearTune:'Unclear analysis',fbThanks:'Thanks!',fbSent:'Your feedback was recorded anonymously.',fbLocal:'Saved in this browser.',
-qCtxHint:'First 4 bars of context, then the bars marked ? — the question is only about those.',qFrom:(b,t)=>`Example from bar ${b} of “${t}”`,statsTitle:'Repertoire statistics',stIntro:'What 1,382 jazz standards tell us about cadences and modulations. Click a chart to reach the tunes or the cadences behind it.',
+qCtxHint:'First 4 bars of context, then the bars marked ? — the question is only about those.',qFrom:(b,t)=>`Example from bar ${b} of “${t}”`,rngLab:b=>`Bars ${b}`,rngPlay:'Play these bars',rngAll:'Whole tune',statsTitle:'Repertoire statistics',stIntro:'What 1,382 jazz standards tell us about cadences and modulations. Click a chart to reach the tunes or the cadences behind it.',
 st1T:'Map of modulations',st1P:'Every move to a new key, in all the tunes, read as if each tune were in C major (or A minor). The thicker the arrow, the more tunes make that move; the darker the circle, the more tunes visit that key.',st1Top:'Arrows shown:',st1Click:'Click an arrow to see which tunes make that move.',homeKey:'home key',
 st2T:'How common each cadence is',st2P:'One bar per category: its length is the number of tunes where it appears, the green part the share of cases that resolve. Click to listen to its examples.',
 st3T:'What happens when a dominant does not resolve',st3P:'For each V7 category, the share of each outcome. Click a colour to listen to those cases.',
@@ -142,7 +142,7 @@ tabFormula:'Per categoria',tabFilters:'Con i filtri',moreFilters:'Altri filtri',
 playBtn:'Suona',stopBtn:'Stop',ready:'Pronto:',lastPlayed:'Ultimo ascolto:',fromBar:b=>`dalla batt. ${b}`,playHint:'▶ nel lettore in basso suona dall’accordo selezionato.',
 diffN:n=>`Difficoltà ${n}/5`,eQuizHintN:n=>`Domande sulle ${n} cadenze selezionate in “Con i filtri”.`,c5TitleS:'Circolo delle quinte',c5Zoom:'Ingrandisci il circolo',lastCad:'Ultima cadenza',
 voListen:'Ascolta:',voBassS:'basso + linea',voOnlyS:'solo linea',guideTitle:'Guida alla notazione Berklee',gIntro:'Come sono etichettati gli accordi in questo sito, con esempi in Do maggiore (o La minore). Premi ▶ per sentire la tonica e poi la successione.',gCmpT:'Berklee e le altre notazioni',gCmpP:'La stessa cadenza nelle quattro notazioni che puoi scegliere nelle impostazioni.',gChords:'Accordi',gClassical:'Classica',gLocal:'Tonalità locale',inAm:'in La minore',rateLabel:'Il tuo giudizio',rateUp:'Mi piace: aggiungi ai preferiti',rateDown:'Non fa per me: escludilo dagli esercizi',favs:'Preferiti',disliked:'Non mi piacciono',noFav:'Ancora nessun preferito: apri un brano e clicca ☆ per aggiungerlo.',favAdd:'Aggiungi ai preferiti',favOn:'Preferito',onlyFavs:'solo i miei preferiti',fbLabel:'Il tuo parere',fb_like:'Mi piace',fb_hard:'Troppo difficile',fb_easy:'Troppo facile',fb_unclear:'Cadenza non chiara',fbUnclearTune:'Analisi non chiara',fbThanks:'Grazie!',fbSent:'La segnalazione è stata registrata in forma anonima.',fbLocal:'Salvato in questo browser.',
-qCtxHint:'Prima 4 battute di contesto, poi le battute con il ? — la domanda riguarda solo quelle.',qFrom:(b,t)=>`Esempio da batt. ${b} di «${t}»`,statsTitle:'Statistiche del repertorio',stIntro:'Cosa raccontano 1.382 standard jazz su cadenze e modulazioni. Clicca un grafico per arrivare ai brani o alle cadenze che lo compongono.',
+qCtxHint:'Prima 4 battute di contesto, poi le battute con il ? — la domanda riguarda solo quelle.',qFrom:(b,t)=>`Esempio da batt. ${b} di «${t}»`,rngLab:b=>`Batt. ${b}`,rngPlay:'Ascolta queste battute',rngAll:'Tutto il brano',statsTitle:'Statistiche del repertorio',stIntro:'Cosa raccontano 1.382 standard jazz su cadenze e modulazioni. Clicca un grafico per arrivare ai brani o alle cadenze che lo compongono.',
 st1T:'Mappa delle modulazioni',st1P:'Ogni spostamento verso una nuova tonalità, in tutti i brani, letto come se ogni brano fosse in Do maggiore (o La minore). Più la freccia è spessa, più brani fanno quel percorso; più il cerchio è scuro, più brani toccano quella tonalità.',st1Top:'Frecce mostrate:',st1Click:'Clicca una freccia per vedere quali brani fanno quel percorso.',homeKey:'tonalità d’impianto',
 st2T:'Quanto è diffusa ogni cadenza',st2P:'Una barra per categoria: la lunghezza è il numero di brani in cui compare, la parte verde la quota di casi che risolvono. Clicca per ascoltarne gli esempi.',
 st3T:'Cosa succede quando una dominante non risolve',st3P:'Per ogni categoria di V7, la quota di ciascun esito. Clicca un colore per ascoltare quei casi.',
@@ -499,9 +499,16 @@ const ALT_BAD=new Set(['#11','b5','11']),ALT_MIN=new Set(['b9','#9','b13','#5','
 function isExotic(r){const x=r.x||[];return x.some(v=>ALT_BAD.has(v))||(r.m=='m'&&x.includes('13'))||(x.some(v=>ALT_MIN.has(v))&&x.some(v=>v=='13'||v=='9'))}
 function isClear(r,lv=2){if(r.k!='c')return true;const d=r.d||[];if(lv===0||lv===false)return d.every(x=>x>=1);if(d.slice(0,-1).some(x=>x<2))return false;if(r.o=='risolta'&&d.length>1&&d[d.length-1]<4)return false;
   if(lv>=2&&isExotic(r))return false;return true}
+/* examples the teacher removed in the review sheet (Google Sheet "Esempi", column Tieni = no), synced through the feedback Apps Script */
+let EXCL=null;const exclSet=()=>EXCL||(EXCL=new Set((jget('jc-excl',{ids:[]}).ids)||[]));
+function recId(r){return r.k=='c'?r.t+':'+r.b+':'+r.g+':'+r.sh:r.t+':'+r.b+':i'}
+const notExcl=i=>{const E=exclSet();return!E.size||!E.has(recId(R[i]))};
+function exclSync(){const url=window.JC_FEEDBACK_URL;if(!url||window.JC_DATA)return;fetch(url+(url.includes('?')?'&':'?')+'q=excluded').then(r=>r.json()).then(d=>{if(!d||!Array.isArray(d.ids))return;
+  const E=exclSet(),nw=new Set(d.ids),same=nw.size==E.size&&[...nw].every(x=>E.has(x));store.set('jc-excl',JSON.stringify({ids:d.ids,at:Date.now()}));if(same)return;EXCL=nw;
+  COURSE.forEach((x,L)=>CO.pools[L]=lessonPools(L));ALLC=null;if(document.body.dataset.view=='learn')renderLearn()}).catch(()=>{})}
 function oneEach(ids,key){const seen=new Set();return ids.filter(i=>{const k=key(R[i]);if(seen.has(k))return false;seen.add(k);return true})}
 function lessonPools(L){const seen=new Set(),out={};
-  COURSE[L].forEach(([id,f])=>{const all=R.map((r,i)=>i).filter(i=>!seen.has(i)&&f(R[i]));let ids=[];
+  COURSE[L].forEach(([id,f])=>{const all=R.map((r,i)=>i).filter(i=>notExcl(i)&&!seen.has(i)&&f(R[i]));let ids=[];
     const tries=[[Math.max(1,L),4,2],[Math.max(2,L),4,2],[5,4,2],[5,4,1],[5,4,0],[Math.max(2,L),3,2],[5,3,1],[5,3,0],[5,0,0]];
     for(const[maxLv,minFame,lv]of tries){ids=oneEach(all.filter(i=>tuneLv(R[i])<=maxLv&&T[R[i].t][6]>=minFame&&isClear(R[i],lv)),r=>r.t+':'+r.g+':'+r.sh);if(ids.length>=6)break}
     ids=spread(ids.length?ids:all);ids.forEach(i=>seen.add(i));out[id]=ids});return out}
@@ -509,7 +516,7 @@ const CO={mode:store.get('jc-lmode','guided'),L:+store.get('jc-level','0'),les:0
 let lQuiz,fQuiz;
 const lessonsOf=L=>COURSE[L].filter(([id])=>(CO.pools[L]||{})[id]&&CO.pools[L][id].length);
 const levelDone=L=>lessonsOf(L).every(([id])=>CO.done.has(id));
-function initLearn(){COURSE.forEach((x,L)=>CO.pools[L]=lessonPools(L));
+function initLearn(){COURSE.forEach((x,L)=>CO.pools[L]=lessonPools(L));setTimeout(exclSync,1500);
   $('l-mode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;CO.mode=b.dataset.m;store.set('jc-lmode',CO.mode);stopAll();renderLearn()};
   $('l-path').onclick=e=>{const b=e.target.closest('[data-lv]');if(!b)return;goLevel(+b.dataset.lv)};
   $('l-steps').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;goLesson(+b.dataset.l)};
@@ -551,7 +558,7 @@ const FR={sel:new Set(store.get('jc-fsel','').split('~').filter(Boolean)),page:0
 function freeCats(){const cs=mapCats();let ids=cs.filter(c=>FR.sel.has(c.id)).map(c=>c.id);FR.auto='';
   if(!ids.length){ids=cs.filter(c=>{const t=stOf(c);return t==1||t==2}).map(c=>c.id);FR.auto=ids.length?'weak':''}
   if(!ids.length){ids=cs.filter(c=>c.lv==1).map(c=>c.id);FR.auto='lv1'}return new Set(ids)}
-function freePool(){const ok=freeCats(),fam=i=>T[i]?T[i][6]:0;const base=R.map((r,i)=>i).filter(i=>R[i].k=='c'&&rateOf(R[i].t)>=0&&ok.has(catOf(R[i]))).sort((a,b)=>(fam(R[b].t)-fam(R[a].t))||a-b);
+function freePool(){const ok=freeCats(),fam=i=>T[i]?T[i][6]:0;const base=R.map((r,i)=>i).filter(i=>R[i].k=='c'&&rateOf(R[i].t)>=0&&ok.has(catOf(R[i]))&&(FR.hard||notExcl(i))).sort((a,b)=>(fam(R[b].t)-fam(R[a].t))||a-b);
   if(FR.hard)return spread(base);const clr=oneEach(base.filter(i=>fam(R[i].t)>=4&&isClear(R[i])),r=>r.t+':'+catOf(r));return spread(clr.length>=Math.min(8,base.length)?clr:oneEach(base.filter(i=>isClear(R[i],0)),r=>r.t+':'+catOf(r)).concat(base).filter((v,k,a)=>a.indexOf(v)==k))}
 function initFree(){$('lf-hard').checked=FR.hard;$('lf-hard').onchange=e=>{FR.hard=e.target.checked;store.set('jc-fhard',FR.hard?'1':'');FR.page=0;renderFree()};$('lf-clr').onclick=()=>{FR.sel.clear();store.set('jc-fsel','');FR.page=0;homeMap();renderFree()};
   $('lf-more').onclick=()=>fPage(1);$('lf-prev').onclick=()=>fPage(-1);$('lf-ex').onclick=e=>cardClick(e,c=>R[c.dataset.i],{next:()=>fPage(1),prev:()=>fPage(-1)});
@@ -887,6 +894,14 @@ function renderAnalysis(){const t=T[TU.i],S=SONGS[TU.i],ton=t[3],mo=t[4],bpb=S.b
   $('tnota').onclick=e=>{const b=e.target.closest('[data-tn]');if(!b)return;TU.nota=b.dataset.tn;store.set('jc-tnota',TU.nota);const sel=TU.sel;renderAnalysis();if(sel>=0)selectSlot(sel,false)};
   $('t-view').querySelector('.keymap').onclick=e=>{const b=e.target.closest('[data-kb]');if(!b)return;const bar=$('tgrid').querySelector(`.tb[data-bar="${b.dataset.kb}"]`);bar&&bar.scrollIntoView({block:'center',behavior:'smooth'});const tc=bar&&bar.querySelector('.tc');if(tc)selectSlot(+tc.dataset.s,true)};
   $('tgrid').onclick=e=>{const c=e.target.closest('.tc');if(!c||c.classList.contains('fut'))return;selectSlot(+c.dataset.s,true)};
+  /* link with bars (#tune-12-b9-11): highlight them and let the player play just those bars, after the tonic */
+  {const old=$('trng');if(old)old.remove();const G=TU.range;if(G&&G.t==TU.i){const ks=S.s.map((c,i)=>i).filter(i=>barOf(i)>=G.b&&barOf(i)<=G.e);
+    if(ks.length){const k0=ks[0],k1=ks[ks.length-1],lab=tr('rngLab',G.b===G.e?G.b:G.b+'–'+G.e);
+      $('tgrid').querySelectorAll('.tb').forEach(x=>x.classList.toggle('rng',+x.dataset.bar>=G.b-1&&+x.dataset.bar<=G.e-1));
+      $('tgrid').insertAdjacentHTML('beforebegin',`<div id="trng" class="trng"><b>${esc(lab)}</b><button class="main" id="trng-p">▶ ${esc(tr('rngPlay'))}</button><button class="ghost" id="trng-a">${esc(tr('rngAll'))}</button></div>`);
+      const playR=()=>{stopAll();const sq=seqFrom(k0,k1);const L=sq[sq.length-1];if(L)L.beats=Math.max(L.beats,4);play([...tonicSeq(ton,mo,null),...sq],TU.bass,t[0]+' · '+lab)};
+      $('trng-p').onclick=playR;$('trng-a').onclick=()=>{location.hash='tune-'+TU.i};
+      setTimeout(()=>{selectSlot(k0,false);setCtx({label:t[0]+' · '+lab,replay:playR,tonic:()=>play(tonicSeq(ton,mo,null),TU.bass,t[0]+' — '+tr('tonic')),roots:()=>$('tp-bass').click(),arp:()=>$('tp-arp').click()});const el=elOf(k0);el&&el.scrollIntoView({block:'center',behavior:'smooth'})},60)}}}
   function selectSlot(i,sound){TU.sel=i;$('tgrid').querySelectorAll('.tch.sel').forEach(x=>x.classList.remove('sel'));const el=elOf(i);if(el)el.classList.add('sel');const c=S.s[i];
     $('tinfo').innerHTML=`<b>${esc(transSym(c[0],ton,mo))}</b> · ${esc(tr('bar'))} ${barOf(i)} · ${esc(tr('degreeIn',keyLabel(ton,mo)))}: <b>${esc(c[3])}</b> · Berklee: <b>${esc(bkSlot(c))}</b><br>${esc(tr('role')[c[4]])}${c[5]?' · '+esc(tr('borrowedFrom',c[5]+' · '+fromMode(c[5]))):''}<br>`+(c[6]?tr('secCad',esc(transKey(c[6],ton,mo)),esc(transRel(c[7],ton,mo)),esc(c[8]),(c[8]=='V'||c[8]=='subV')&&!c[10]):esc(tr('noSec')));
     setC5(c[1],i);ctx();if(sound){stopAll();chord(c[11],audio().currentTime+.02,1.6,TU.bass)}}
@@ -1151,7 +1166,7 @@ function renderHome(){let L=null;try{L=JSON.parse(store.get('jc-last','null'))}c
   else if(L&&L.t=='tune'&&T[L.i])h=`<div class="contc"><span>${esc(tr('contTitle'))} <b>${esc(T[L.i][0])}</b></span><button class="main" data-cont="tune-${L.i}">${esc(tr('continueB'))}</button></div>`;
   if(!h){try{const C=JSON.parse(store.get('jc-comp3','null'));if(C&&C.started&&C.it&&C.it.filter(x=>x.t).length>1)h=`<div class="contc"><span>${esc(tr('contTitle'))} <b>${esc(tr('hCompT'))}</b></span><button class="main" data-cont="compose">${esc(tr('continueB'))}</button></div>`}catch(e){}}
   $('h-cont').hidden=true;$('h-cont').innerHTML='';$('h-cont').onclick=e=>{const b=e.target.closest('[data-cont]');if(b)location.hash=b.dataset.cont};homePersonal()}
-function route(){if(!R.length)return;let h=location.hash.slice(1);h=ALIAS[h]||h;let v=VIEWS.includes(h)?h:'home';const m=h.match(/^tune-(\d+)$/);
+function route(){if(!R.length)return;let h=location.hash.slice(1);h=ALIAS[h]||h;let v=VIEWS.includes(h)?h:'home';const m=h.match(/^tune-(\d+)(?:-b(\d+)(?:-(\d+))?)?$/);TU.range=m&&m[2]?{t:+m[1],b:+m[2],e:+(m[3]||m[2])}:null;
   const mm=h.match(/^mine-(\w+)$/);TU.my=mm?mm[1]:null;if(mm)v='tunes';if(m){v='tunes';seenTune(+m[1]);if(+m[1]!==TU.i){TU.i=+m[1];TU.sel=-1}}else if(v=='tunes')TU.i=-1;
   useMark('pagina:'+({home:'home',learn:'allena',tunes:m?'brano':mm?'mio giro':'brani',compose:'componi',cad:'catalogo cadenze',stats:'statistiche',guide:'guida'}[v]||v));document.body.dataset.view=v;document.body.classList.toggle('omniopen',v=='tunes'&&!m&&!mm&&!!TL.q);if(v=='tunes'&&!m&&!mm&&TL.q)$('omni').value=$('t-q').value;stopAll();VIEWS.forEach(x=>{$('v-'+x).hidden=x!=v;if(!['home','guide','stats'].includes(x))$('nav-'+x).classList.toggle('on',x==v)});setCtx({});
   if(v=='home')renderHome();if(v=='guide')renderGuide();if(v=='stats')renderStats();if(v=='cad'){if(!eAnth)initExpert();else if(!$('e-a').hidden)eAnth.show()}if(v=='tunes')renderTune();if(v=='learn')renderLearn();if(v=='compose')renderCompose();window.scrollTo({top:0})}
@@ -1252,7 +1267,7 @@ function homeToday(){const P=todayPlan(),box=$('h-today');
   const names=(P.kind=='due'?[...new Set(P.due.map(i=>catOf(R[i])).filter(Boolean))].map(id=>CATBY[id]).filter(Boolean).slice(0,4):P.cats);
   box.innerHTML=`<div class="hero-row"><div class="hero-tx"><span class="hover">${esc(tr('hToday'))}</span><h2>${esc(sub)}</h2></div>
    <div class="acts hero-go"><button class="main" id="h-go">${esc(tr('hStart'))} →</button></div></div><div id="h-qn" class="note"></div><div id="h-quiz"></div>`;
-  $('h-go').onclick=()=>{$('h-go').parentElement.hidden=true;HN=0;if(!ALLC)ALLC=oneEach(R.map((r,i)=>i).filter(i=>R[i].k=='c'&&T[R[i].t][6]>=4&&isClear(R[i])),r=>r.t+':'+catOf(r));
+  $('h-go').onclick=()=>{$('h-go').parentElement.hidden=true;HN=0;if(!ALLC)ALLC=oneEach(R.map((r,i)=>i).filter(i=>R[i].k=='c'&&T[R[i].t][6]>=4&&isClear(R[i])&&notExcl(i)),r=>r.t+':'+catOf(r));
     const pool=()=>{const nx=l=>l.filter(i=>!HASK.has(i));const d=nx(dueIds());if(d.length)return d;const p=todayPlan(),f=nx(p.fill);return f.length?f:nx(ALLC)};
     HQ=makeQuiz($('h-quiz'),{...DEGQ,pool,answer:r=>r.g,options:r=>degOptions(ALLC,r),onAnswer:()=>{HN++;const q=$('h-qn');q.innerHTML=HN>=HMAX?`<div class="hdone">${esc(tr('hDone'))}</div>`:esc(tr('hQn',HN+1,HMAX));homeMap()}});
     $('h-qn').textContent=tr('hQn',1,HMAX);$('h-quiz').querySelector('[data-q="new"]').click()}}
