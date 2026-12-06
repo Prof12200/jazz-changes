@@ -509,6 +509,11 @@ body.helpon main{outline:0}
 .cpexpm{position:absolute;z-index:30;top:calc(100% + 6px);left:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px -12px rgba(0,0,0,.35);padding:6px;display:flex;flex-direction:column;min-width:190px}
 .cpexpm button{display:flex;justify-content:space-between;gap:12px;border:0;background:none;text-align:left;padding:9px 10px;border-radius:8px;font:500 14px Inter;color:var(--ink);cursor:pointer}.cpexpm button:hover{background:var(--paper)}.cpexpm small{color:var(--mute)}
 a.main.btnlink{display:inline-flex;align-items:center;padding:9px 16px;border-radius:10px;background:var(--ink);color:var(--bg);text-decoration:none;font:600 14px Inter}
+.qtlh{font:600 14px Inter;margin:0 0 6px}
+.qbar small{display:block;font:500 9px Inter;color:var(--mute);line-height:1;margin-bottom:1px}
+.qtlr{align-items:center}.qtlfb{margin-left:auto;display:inline-flex;gap:4px}
+.qbar{height:auto;min-height:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3px 4px}
+.qtlh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.qtlh .fb,.qtlh>div{border:0!important;margin:0!important;padding:0!important}
 </style>
 </head>
 <body>
@@ -564,6 +569,7 @@ a.main.btnlink{display:inline-flex;align-items:center;padding:9px 16px;border-ra
     <div id="l-free" hidden>
       <div class="panel" id="l-map"></div>
       <p class="acts" style="margin:-6px 0 14px"><span class="note" id="lf-count"></span><button id="lf-clr" class="ghost" data-t="fClr" hidden></button></p>
+      <label class="note" id="lf-hardw" style="display:flex;gap:8px;align-items:center;margin:-8px 0 14px"><input type="checkbox" id="lf-hard"><span data-t="fHard"></span></label>
       <div id="lf-ex"></div>
       <p class="acts"><button id="lf-prev" class="ghost" data-t="prev3"></button><button id="lf-more" data-t="more3"></button></p>
       <div class="panel" style="margin-top:20px"><h2 data-t="quiz"></h2><p class="hint" data-t="iQuizHint"></p><div id="lf-quiz"></div></div>
