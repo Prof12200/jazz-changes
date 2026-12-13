@@ -267,7 +267,7 @@ function tonicSeq(tonic,mode,box){const tn={tonic,mode,box};
   if(TONREF=='ivi')return[{notes:triadI(tonic,mode),beats:2,tonic:tn},{notes:triadV(tonic),beats:2,tonic:tn},{notes:triadI(tonic,mode),beats:4,tonic:tn,gap:true}];
   return[{notes:triadI(tonic,mode),beats:4,tonic:tn,gap:true}]}
 /* seq items: {notes,beats,el?,tonic?} */
-function play(seq,bass,label){stopAll();if(!seq.length)return;seq=edvSeq(seq);NOW.seq=seq;NOW.bass=bass;if(label!==undefined)NOW.label=label;playing=true;renderPlayer();
+function play(seq,bass,label){stopAll();if(!seq.length)return;diOnPlay(seq);seq=edvSeq(seq);NOW.seq=seq;NOW.bass=bass;if(label!==undefined)NOW.label=label;playing=true;renderPlayer();
   const a=audio(),s=spb();let t=a.currentTime+.08,acc=0;
   seq.forEach(it=>{const du=it.beats*s;chord(it.notes,t+acc,du,it.arp?'arp':bass,it.arp?s/2:0);const st=acc;
     timers.push(setTimeout(()=>{document.querySelectorAll('.now').forEach(e=>e.classList.remove('now'));if(it.el&&it.el.isConnected)it.el.classList.add('now');if(it.tonic)showTonic(it.tonic);else hideTonic();if(it.on)it.on()},(st+.08)*1000));
@@ -361,7 +361,7 @@ function openModal(title,html,wide){$('help-t').textContent=title;$('help-b').in
 function openHelp(k){const h=HELP[LANG][k]||HELP.en[k];if(h)openModal(h[0],h[1])}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-help]');if(b){e.preventDefault();e.stopPropagation();openHelp(b.dataset.help)}});
 $('help-x').onclick=()=>$('help').hidden=true;$('help').onclick=e=>{if(e.target.id=='help')$('help').hidden=true};
-function openMenu(){openModal('EarDegree',`<div class="menul"><button data-mi="set">⚙ ${esc(tr('settings'))}</button><button data-mi="cad">♪ ${esc(tr('catMenu'))}</button><button data-mi="stats">📊 ${esc(tr('statsTitle'))}</button><button data-mi="guide">✎ ${esc(tr('guideTitle'))}</button><button data-mi="about">ⓘ ${esc(tr('about'))}</button><button data-mi="tour">↺ ${esc(tr('setTour'))}</button></div>`);$('help-b').onclick=e=>{const b=e.target.closest('[data-mi]');if(!b)return;const k=b.dataset.mi;if(k=='cad'){$('help').hidden=true;location.hash='cadences'}else if(k=='stats'){$('help').hidden=true;location.hash='stats'}else if(k=='guide'){$('help').hidden=true;location.hash='berklee'}else if(k=='set')openSettings();else if(k=='about')openModal(ABOUT[LANG][0],`<p><b>${esc(tr('subtitle'))}</b></p>`+ABOUT[LANG][1]+`<p class="note">${tr('footer')}</p>`,true);else{$('help').hidden=true;tour(0)}}}
+function openMenu(){openModal('EarDegree',`<div class="menul"><button data-mi="set">⚙ ${esc(tr('settings'))}</button><button data-mi="diario">👥 ${esc(dt('dTitle'))}</button><button data-mi="cad">♪ ${esc(tr('catMenu'))}</button><button data-mi="stats">📊 ${esc(tr('statsTitle'))}</button><button data-mi="guide">✎ ${esc(tr('guideTitle'))}</button><button data-mi="about">ⓘ ${esc(tr('about'))}</button><button data-mi="tour">↺ ${esc(tr('setTour'))}</button></div>`);$('help-b').onclick=e=>{const b=e.target.closest('[data-mi]');if(!b)return;const k=b.dataset.mi;if(k=='cad'){$('help').hidden=true;location.hash='cadences'}else if(k=='stats'){$('help').hidden=true;location.hash='stats'}else if(k=='guide'){$('help').hidden=true;location.hash='berklee'}else if(k=='diario'){$('help').hidden=true;location.hash='diario'}else if(k=='set')openSettings();else if(k=='about')openModal(ABOUT[LANG][0],`<p><b>${esc(tr('subtitle'))}</b></p>`+ABOUT[LANG][1]+`<p class="note">${tr('footer')}</p>`,true);else{$('help').hidden=true;tour(0)}}}
 $('menu').onclick=openMenu;
 function toggleDo(){transpose=!transpose;store.set('jc-trans',transpose?'1':'0');stopAll();refreshAll();applyStatic()}
 $('nav-do').onclick=toggleDo;
@@ -372,7 +372,7 @@ function openSettings(){const seg=(id,v)=>`<span class="seg"><button data-set="$
   <div class="setrow"><b>${tr('setDeg')}</b>${seg('deg',SHOWDEG)}<p>${tr('setDegP')}</p></div>
   <div class="setrow"><b>${tr('setNota')} <button class="q" data-help="notations" aria-label="?">?</button></b><select id="s-nota" style="width:auto">${NOTAS.map(([k,l])=>`<option value="${k}"${k==NOTA?' selected':''}>${esc(l)}</option>`).join('')}</select><p>${tr('setNotaP')}</p></div>
   <div class="setrow"><b>${tr('setData')}</b><div class="acts"><button id="set-save">⤓ ${esc(tr('setSave'))}</button><button id="set-load">⤒ ${esc(tr('setLoad'))}</button><button id="set-reset" class="ghost">↺ ${esc(tr('setReset'))}</button><input type="file" id="set-file" accept=".json,application/json" hidden></div><p>${tr('setDataP')}</p></div>
-  <div class="setrow"><b>${esc(tr('sndT'))}</b><div class="acts"><span class="seg"><button data-snd="piano" class="${SND=='piano'?'on':''}">${esc(tr('sndP'))}</button><button data-snd="synth" class="${SND!='piano'?'on':''}">${esc(tr('sndS'))}</button></span></div></div>${useSetRow()}<div class="setrow"><b>${esc(tr('setVoic'))}</b><span class="seg">${[['grave','voicG'],['acuto','voicA'],['off','voicO']].map(([k,l])=>`<button data-set="voic" data-v="${k}" class="${VOIC==k?'on':''}">${esc(tr(l))}</button>`).join('')}</span><p>${esc(tr('setVoicP'))}</p><button class="ghost" id="s-voicplay">▶ II – V – I</button></div><div class="setrow"><b>${tr('setMet')}</b>${seg('met',METPOS)}<p>${tr('setMetP')}</p></div>
+  <div class="setrow"><b>${esc(tr('sndT'))}</b><div class="acts"><span class="seg"><button data-snd="piano" class="${SND=='piano'?'on':''}">${esc(tr('sndP'))}</button><button data-snd="synth" class="${SND!='piano'?'on':''}">${esc(tr('sndS'))}</button></span></div></div>${useSetRow()}<div class="setrow"><b>${esc(tr('setVoic'))}</b><span class="seg">${[['grave','voicG'],['acuto','voicA'],['off','voicO']].map(([k,l])=>`<button data-set="voic" data-v="${k}" class="${VOIC==k?'on':''}">${esc(tr(l))}</button>`).join('')}</span><p>${esc(tr('setVoicP'))}</p><button class="ghost" id="s-voicplay">▶ II – V – I</button></div>${diSetRow()}<div class="setrow"><b>${tr('setMet')}</b>${seg('met',METPOS)}<p>${tr('setMetP')}</p></div>
   <div class="setrow"><b>${tr('setLang')}</b><span class="seg"><button data-set="lang" data-v="en" class="${LANG=='en'?'on':''}">English</button><button data-set="lang" data-v="it" class="${LANG=='it'?'on':''}">Italiano</button></span></div>
   <div class="setrow"><button id="s-tour">${tr('setTour')}</button></div>`);
   $('help-b').onclick=e=>{const b=e.target.closest('[data-set]');if(b){const k=b.dataset.set,v=b.dataset.v;
@@ -408,13 +408,13 @@ const rootsBtn=(attr,on)=>`<button class="ico vbtn rootsb${on?' on':''}" ${attr}
 function card(r,idx,where){const cs=r.c.split('|'),ns=r.n.split('|'),t=T[r.t],ra=readAs(tonicOf(r),modeOf(r));
   const meta=[realKey(tonicOf(r),modeOf(r))+(ra?' · '+tr('readIn')+' '+ra:''),t[2],r.s?tr('section')+' '+r.s:'',t[7]==2?tr('keyEst'):''].filter(Boolean).join(' · ');
   const out=r.k=='c'?' · '+tr('out')[r.o]:'';
-  return `<article class="card" data-i="${idx}"><div class="hd"><button class="tt" data-open="${r.t}" data-bar="${r.b}" title="${esc(tr('openTune')+' — '+meta)}">${esc(t[0])}</button>${fbBtns(fbRec(r,where||'esempio'))}
+  return `<article class="card" data-i="${idx}"><div class="hd"><button class="tt" data-open="${r.t}" data-bar="${r.b}" title="${esc(tr('openTune')+' — '+meta)}">${esc(t[0])}</button>${diBtn(diRecItem(r))}${fbBtns(fbRec(r,where||'esempio'))}
   <p class="sent">${cadSentence(r)}${esc(out)} · ${esc(tr('bars'))} ${barsTxt(r)}${ra?' · '+esc(tr('origKey',realKey(tonicOf(r),modeOf(r)))):''}</p></div>
   <div class="staff">${cs.map((c,j)=>{const cx=r.a&&j==cs.length-1;const[bl,cl]=cx?[tr('goesHere'),'f-ctx']:bkLabel(r,j);return `<div class="ms${cx?' ctx':''}" data-j="${j}"><div class="sym">${esc(sym(r,c))}</div>${SHOWDEG?`<div class="num">${esc(ns[j])}</div>`:''}<div class="loc ${cl}">${esc(bl)}</div></div>`}).join('')}</div>
   <div class="acts"><button class="main listen" data-a="both">${tr('listen')}</button><button data-a="cad">${tr('cadOnly')}</button><button data-a="tonic">${tr('tonic')}</button>${vBtns(k=>`data-a="${k}"`,'')}</div></article>`}
 function cadSeq(r,el,onlyIIV){const ls=r.l.split('|'),ms=el?el.querySelectorAll('.ms'):[];const out=[];r.v.forEach((v,j)=>{if(onlyIIV&&!['II','V','subV','viio7'].includes(ls[j]))return;out.push({notes:v,beats:j==r.v.length-1&&r.o=='risolta'?Math.max(r.d[j],4):r.d[j],el:ms[j]})});return out}
 const recLabel=r=>T[r.t][0]+', '+tr('bars')+' '+barsTxt(r);
-function cardAct(c,r,a){const bass=c.dataset.v||'';const tn=tonicSeq(tonicOf(r),modeOf(r),c);
+function cardAct(c,r,a){if(a=='both'||a=='cad')diOnCard(r);const bass=c.dataset.v||'';const tn=tonicSeq(tonicOf(r),modeOf(r),c);
   if(['bass','arp','ba'].includes(a)){c.dataset.v=nextV(bass,a);showV(c,c.dataset.v);return}
   if(a=='tonic')play(tn,bass,recLabel(r)+' — '+tr('tonic'));else if(a=='cad')play(cadSeq(r,c),bass,recLabel(r));else play([...tn,...cadSeq(r,c)],bass,recLabel(r))}
 function cardCtx(c,r,nav){if(!c)return;setCtx(Object.assign({label:recLabel(r),replay:()=>cardAct(c,r,'both'),tonic:()=>cardAct(c,r,'tonic'),roots:()=>cardAct(c,r,'bass'),arp:()=>cardAct(c,r,'arp')},nav||{}))}
@@ -551,7 +551,7 @@ function renderLearn(){if(!R.length)return;homeMap();$('l-map').hidden=CO.mode==
   $('l-steps').innerHTML=ls.map(([id],k)=>`<button role="tab" aria-selected="${k==CO.les}" class="${k==CO.les?'on':''}${CO.done.has(id)?' done':''}" data-l="${k}">${k+1}. ${esc(lessonTxt(id)[0])}${CO.done.has(id)?` ✓ <small class="rip">${esc(tr('revLes'))}</small>`:''}</button>`).join('');
   const id=ls[CO.les][0],tx=lessonTxt(id),lastL=CO.les==ls.length-1;
   let act='';if(CO.done.has(id)){if(!lastL)act=`<button class="main" data-go="next">${esc(tr('nextLesson'))}</button>`;else if(levelDone(CO.L))act=`<p class="lvdone">${esc(tr('levelDone',LV()[CO.L]))}</p>${CO.L<COURSE.length-1?`<button class="main" data-go="level">${esc(tr('nextLevel'))}</button>`:''}<button data-go="tunes">${esc(tr('tryTunes'))}</button>`}
-  $('l-head').innerHTML=`<p class="note" style="margin:0">${esc(LV()[CO.L])} · ${esc(tr('lesson'))} ${CO.les+1} / ${ls.length}</p><h2>${esc(tx[0])}</h2><p class="lesson-intro">${esc(tx[1])}</p>${act?`<div class="acts" style="margin-top:10px">${act}</div>`:''}`;
+  $('l-head').innerHTML=`<p class="note" style="margin:0">${esc(LV()[CO.L])} · ${esc(tr('lesson'))} ${CO.les+1} / ${ls.length}</p><h2>${esc(tx[0])} ${diBtn(diLesItem())}</h2><p class="lesson-intro">${esc(tx[1])}</p>${act?`<div class="acts" style="margin-top:10px">${act}</div>`:''}`;
   renderStepsw();$('l-exwrap').hidden=CO.step!='ex';$('l-qwrap').hidden=CO.step!='quiz';
   renderLex();renderLhint();if(lQuiz)lQuiz.refresh()}
 function renderLex(){const pool=curPool(),ids=pool.slice(CO.page*3,CO.page*3+3);
@@ -831,7 +831,7 @@ async function renderTune(){if(TU.my){$('lib').hidden=true;$('t-crumb').hidden=t
   {const t=T[TU.i];$('t-crumb').innerHTML=`<button data-cr="0">${esc(tr('pTunes'))}</button> › ${REP(TU.i)!='jazz'||NF(TU.i)?`<button data-rep="${NF(TU.i)?'nf':REP(TU.i)}">${esc(NF(TU.i)?tr('repNF'):tr(REP(TU.i)=='ita'?'repIta':'repPop'))}</button> › `:''}<button data-cr="${t[8]}" title="${esc(tr('diffN',t[8]))}">${dots(t[8])}</button> › <b>${esc(t[0])}</b>`;setLast({t:'tune',i:TU.i})}
   const t=T[TU.i],tr0=TREEBY[TU.i],ra=readAs(t[3],t[4]);
   $('t-body').innerHTML=`<div class="panel"><div class="hd" style="gap:6px 12px"><h2 style="margin:0">${esc(t[0])}</h2><span class="fame">${stars(t[6])}</span><span class="badge" title="${esc(tr('diffN',t[8]))}">${esc(tr('difficulty'))} ${dots(t[8])}</span><button class="q" data-prof="1" aria-label="${esc(tr('whyLevel',t[8]))}" title="${esc(tr('whyLevel',t[8]))}">?</button><span class="note">${esc(realKey(t[3],t[4]))}${ra?' · '+esc(tr('readIn')+' '+ra):''}${t[7]==2?' ('+esc(tr('keyEst'))+')':''} · ${compOk(t[1])?`<button class="linkb compl" data-comp="${esc(t[1])}" title="${esc(tr('compProf'))}">${esc(t[1])}</button>`:esc(t[1])} · ${esc(t[2])}</span></div>
-   <div class="tabs" style="margin:12px 0 0"><button data-v="analysis" class="${TU.view=='analysis'?'on':''}">${esc(tr('viewAnalysis'))}</button><button data-v="tracks" class="${TU.view=='tracks'?'on':''}">${esc(tr('viewTracks'))}</button><button data-v="voices" class="${TU.view=='voices'?'on':''}">${esc(tr('viewVoices'))}</button><button data-v="transcribe" class="${TU.view=='transcribe'?'on':''}">✎ ${esc(tr('viewTranscribe'))}</button>${tr0?`<button data-v="structure" class="tadv${TU.view=='structure'?' on':''}" title="${esc(tr('structT'))}">${esc(tr('structS'))}</button>`:''}<button class="q" data-help="${{analysis:'colors',voices:'voices',structure:'weight',transcribe:'transcribe',tracks:'tracks'}[TU.view]}" aria-label="?">?</button></div>${tr0||TU.view!='structure'?'':`<p class="note" style="margin:6px 0 0">${esc(tr('noTree'))}</p>`}${extHtml(TU.i)}<div class="fbrow"><button class="fbb schb" data-scheda="${TU.i}" title="${esc(tr('scheda'))}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg><span>${esc(tr('scheda'))}</span></button>${fbBtns(fbTune(TU.i))}</div></div><div id="t-view"></div>`;
+   <div class="tabs" style="margin:12px 0 0"><button data-v="analysis" class="${TU.view=='analysis'?'on':''}">${esc(tr('viewAnalysis'))}</button><button data-v="tracks" class="${TU.view=='tracks'?'on':''}">${esc(tr('viewTracks'))}</button><button data-v="voices" class="${TU.view=='voices'?'on':''}">${esc(tr('viewVoices'))}</button><button data-v="transcribe" class="${TU.view=='transcribe'?'on':''}">✎ ${esc(tr('viewTranscribe'))}</button>${tr0?`<button data-v="structure" class="tadv${TU.view=='structure'?' on':''}" title="${esc(tr('structT'))}">${esc(tr('structS'))}</button>`:''}<button class="q" data-help="${{analysis:'colors',voices:'voices',structure:'weight',transcribe:'transcribe',tracks:'tracks'}[TU.view]}" aria-label="?">?</button></div>${tr0||TU.view!='structure'?'':`<p class="note" style="margin:6px 0 0">${esc(tr('noTree'))}</p>`}${extHtml(TU.i)}<div class="fbrow"><button class="fbb schb" data-scheda="${TU.i}" title="${esc(tr('scheda'))}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg><span>${esc(tr('scheda'))}</span></button>${diBtn(diTuneItem(TU.i))}${fbBtns(fbTune(TU.i))}</div></div><div id="t-view"></div>`;
   {const cb=$('t-body').querySelector('[data-comp]');if(cb)cb.onclick=e=>{e.stopPropagation();ST.comp=cb.dataset.comp;openModal(tr('compProf')+' · '+ST.comp,composerHtml(true),true)}}
   $('t-body').querySelector('[data-prof]').onclick=e=>{e.preventDefault();e.stopPropagation();openModal(tr('whyLevel',t[8]),profileHtml(t))};
   
@@ -1179,8 +1179,8 @@ function renderHome(){let L=null;try{L=JSON.parse(store.get('jc-last','null'))}c
   $('h-cont').hidden=true;$('h-cont').innerHTML='';$('h-cont').onclick=e=>{const b=e.target.closest('[data-cont]');if(b)location.hash=b.dataset.cont};homePersonal()}
 function route(){if(!R.length)return;let h=location.hash.slice(1);h=ALIAS[h]||h;let v=VIEWS.includes(h)?h:'home';const m=h.match(/^tune-(\d+)(?:-b(\d+)(?:-(\d+))?)?$/);TU.range=m&&m[2]?{t:+m[1],b:+m[2],e:+(m[3]||m[2])}:null;
   const mm=h.match(/^mine-(\w+)$/);TU.my=mm?mm[1]:null;if(mm)v='tunes';if(m){v='tunes';seenTune(+m[1]);if(+m[1]!==TU.i){TU.i=+m[1];TU.sel=-1}}else if(v=='tunes')TU.i=-1;
-  useMark('pagina:'+({home:'home',learn:'allena',tunes:m?'brano':mm?'mio giro':'brani',compose:'componi',cad:'catalogo cadenze',stats:'statistiche',guide:'guida'}[v]||v));document.body.dataset.view=v;document.body.classList.toggle('omniopen',v=='tunes'&&!m&&!mm&&!!TL.q);if(v=='tunes'&&!m&&!mm&&TL.q)$('omni').value=$('t-q').value;stopAll();VIEWS.forEach(x=>{$('v-'+x).hidden=x!=v;if(!['home','guide','stats'].includes(x))$('nav-'+x).classList.toggle('on',x==v)});setCtx({});
-  if(v=='home')renderHome();if(v=='guide')renderGuide();if(v=='stats')renderStats();if(v=='cad'){if(!eAnth)initExpert();else if(!$('e-a').hidden)eAnth.show()}if(v=='tunes')renderTune();if(v=='learn')renderLearn();if(v=='compose')renderCompose();window.scrollTo({top:0})}
+  useMark('pagina:'+({home:'home',learn:'allena',tunes:m?'brano':mm?'mio giro':'brani',compose:'componi',cad:'catalogo cadenze',stats:'statistiche',guide:'guida'}[v]||v));document.body.dataset.view=v;document.body.classList.toggle('omniopen',v=='tunes'&&!m&&!mm&&!!TL.q);if(v=='tunes'&&!m&&!mm&&TL.q)$('omni').value=$('t-q').value;stopAll();VIEWS.forEach(x=>{$('v-'+x).hidden=x!=v;if(!['home','guide','stats','diario'].includes(x))$('nav-'+x).classList.toggle('on',x==v)});setCtx({});
+  if(v=='home')renderHome();if(v=='guide')renderGuide();if(v=='stats')renderStats();if(v=='diario')renderDiario();if(v=='cad'){if(!eAnth)initExpert();else if(!$('e-a').hidden)eAnth.show()}if(v=='tunes')renderTune();if(v=='learn')renderLearn();if(v=='compose')renderCompose();window.scrollTo({top:0})}
 ['learn','cad','tunes','compose'].forEach(x=>$('nav-'+x).onclick=()=>{location.hash=x=='cad'?'cadences':x});
 $('t-crumb').onclick=e=>{const rp=e.target.closest('[data-rep]');if(rp){TL.rep=rp.dataset.rep;TL.lv=0;location.hash='tunes';return}const b=e.target.closest('[data-cr]');if(!b)return;if(+b.dataset.cr)TL.rep=REP(TU.i)!='jazz'&&!NF(TU.i)?REP(TU.i):TL.rep;TL.lv=+b.dataset.cr;location.hash='tunes'};
 function setLast(o){store.set('jc-last',JSON.stringify(o))}
@@ -1935,7 +1935,7 @@ function quiz2(root,cfg){const st={i:0,ok:0,by:{},hist:[],q:null,opts:null,done:
 /* reset progress (settings, language, sound and test mode are kept) */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#set-reset');if(!b)return;
   if(!b.dataset.arm){b.dataset.arm='1';b.textContent='↺ '+tr('setReset2');b.classList.add('main');setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='↺ '+tr('setReset');b.classList.remove('main')}},5000);return}
-  const keep=new Set(['jc-lang','jc-tour','jc-snd','jc-tester','jc-dev','jc-trans','jc-tonref','jc-voic','jc-tnota','jc-nota','jc-deg','jc-excl','jc-hn']);const del=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('jc-')&&!keep.has(k))del.push(k)}
+  const keep=new Set(['jc-lang','jc-tour','jc-snd','jc-tester','jc-dev','jc-trans','jc-tonref','jc-voic','jc-diary','jc-diary-heard','jc-class','jc-dkey','jc-tnota','jc-nota','jc-deg','jc-excl','jc-hn']);const del=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('jc-')&&!keep.has(k))del.push(k)}
   del.forEach(k=>localStorage.removeItem(k));alertToast(tr('setResetOk'));setTimeout(()=>{location.hash='home';location.reload()},900)});
 
 /* ===== Binari: tonal-area inference (tracks) ===== */
@@ -2238,4 +2238,119 @@ function edvSeq(seq){if(VOIC=='off')return seq;const idx=[];seq.forEach((it,i)=>
   const out=seq.slice();idx.forEach((i,j)=>{const v=res[j];if(v&&v.notes&&v.notes.length)out[i]={...seq[i],notes:edvMake(v,seq[i].notes)}});return out}
 function edvOne(n){if(VOIC=='off'||!Array.isArray(n)||!edvOk(n))return n;const r=edvRun([n.sym],!!n.mod);return r&&r[0]&&r[0].notes?edvMake(r[0],n):n}
 function edvDemo(){const it=['Dm7','G7','Cmaj7'].map((s,i)=>{const n=symVoicing(s);return{notes:n,beats:i==2?4:2}});play(it,'',tr('setVoic')+' · II – V – I')}
+
+/* ===== Diario delle classi (13/12/2026): classi, spunta "Fatto", ascolti suggeriti, diario, Google Sheet con chiave personale ===== */
+const DIT={it:{cls:'Classe',clsNone:'Nessuna classe',clsT:'Classi',clsNew:'Nuova classe, es. Jazz 1 T 26-27',clsAdd:'Aggiungi',clsUse:'Usa',clsOn:'attiva',clsRen:'Rinomina',clsArch:'Archivia',clsRest:'Ripristina',clsArchL:'Classi archiviate',clsDiary:'Diario',clsHint:'Con una classe attiva, accanto a brani, esempi e lezioni compare ✓ Fatto: nel diario entra solo ciò che segni. Quello che fai ascoltare viene proposto nel diario, da confermare.',
+  done:'Fatto',doneT:'Segna come fatto oggi con la classe',doneB:d=>'già fatto il '+d,
+  dTitle:'Diario della classe',dNone:'Crea o scegli una classe dal pulsante Classe in alto.',dEmpty:'Ancora niente. Con la classe attiva, segna ✓ Fatto accanto a brani, esempi e lezioni.',
+  cMeet:'incontri',cTunes:'brani diversi',cEx:'esempi di cadenze',cLes:'lezioni del corso',heard:'Ascoltati ma non segnati',heardB:'✓ Segna',note:'Note della lezione',notePh:'Es. ripassare il tritono; la prossima volta: Blue Bossa',
+  csv:'Esporta CSV',print:'Stampa',sync:'Sincronizza',synced:'Diario sincronizzato con il Google Sheet',syncNo:'Sincronizzazione non riuscita: controlla la chiave',
+  kBrano:'Brano',kEs:'Esempio',kLes:'Lezione',
+  setK:'Diario sul Google Sheet',setKP:'Solo per l’insegnante che gestisce il foglio: inserisci la chiave personale impostata nello script (DIARIO_KEY). Con la chiave, il diario delle classi si salva anche nella scheda Diario del Google Sheet e si ritrova su ogni dispositivo. Senza chiave resta in questo browser (e nel file Salva progressi).',setKPh:'Chiave personale',setKSave:'Salva chiave',setKOn:'Chiave salvata: il diario si sincronizza.',setKOff:'Nessuna chiave: il diario resta in questo browser.',setKNA:'Disponibile solo sul sito pubblicato (non nella demo).'},
+ en:{cls:'Class',clsNone:'No class',clsT:'Classes',clsNew:'New class, e.g. Jazz 1 T 26-27',clsAdd:'Add',clsUse:'Use',clsOn:'active',clsRen:'Rename',clsArch:'Archive',clsRest:'Restore',clsArchL:'Archived classes',clsDiary:'Log',clsHint:'With a class active, ✓ Done appears next to tunes, examples and lessons: only what you tick goes into the log. What you play is suggested in the log, to be confirmed.',
+  done:'Done',doneT:'Mark as done today with the class',doneB:d=>'already done on '+d,
+  dTitle:'Class log',dNone:'Create or choose a class with the Class button at the top.',dEmpty:'Nothing yet. With the class active, tick ✓ Done next to tunes, examples and lessons.',
+  cMeet:'meetings',cTunes:'different tunes',cEx:'cadence examples',cLes:'course lessons',heard:'Played but not ticked',heardB:'✓ Tick',note:'Lesson notes',notePh:'E.g. review the tritone; next time: Blue Bossa',
+  csv:'Export CSV',print:'Print',sync:'Sync',synced:'Log synced with the Google Sheet',syncNo:'Sync failed: check the key',
+  kBrano:'Tune',kEs:'Example',kLes:'Lesson',
+  setK:'Class log on the Google Sheet',setKP:'Only for the teacher who manages the sheet: enter the personal key set in the script (DIARIO_KEY). With the key the class log is also saved in the Diario tab of the Google Sheet and is available on every device. Without a key it stays in this browser (and in the Save progress file).',setKPh:'Personal key',setKSave:'Save key',setKOn:'Key saved: the log syncs.',setKOff:'No key: the log stays in this browser.',setKNA:'Available only on the published site (not in the demo).'}};
+const dt=(k,...a)=>{const v=(DIT[LANG]||DIT.en)[k];return typeof v=='function'?v(...a):v};
+const DI={ev:null,st:null};
+const diEv=()=>DI.ev||(DI.ev=jget('jc-diary',[]));
+const diSave=()=>{store.set('jc-diary',JSON.stringify(DI.ev));DI.st=null};
+const diToday=()=>dKey(Date.now());
+const diFmtD=d=>{try{const[y,m,g]=d.split('-').map(Number);return new Date(y,m-1,g).toLocaleDateString(LANG=='it'?'it-IT':'en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}catch(e){return d}};
+const diShortD=d=>{try{const[y,m,g]=d.split('-').map(Number);return new Date(y,m-1,g).toLocaleDateString(LANG=='it'?'it-IT':'en-GB',{day:'numeric',month:'short'})}catch(e){return d}};
+function diState(){if(DI.st)return DI.st;const C={};diEv().slice().sort((a,b)=>a.ts-b.ts||(a.id<b.id?-1:1)).forEach(e=>{
+  if(e.a=='class'){if(!C[e.c])C[e.c]={id:e.c,name:e.n,arch:false,ts:e.ts,done:{},notes:{}};return}const c=C[e.c];if(!c)return;
+  if(e.a=='rename')c.name=e.n;else if(e.a=='arch')c.arch=!!e.v;else if(e.a=='done')c.done[e.k+'|'+e.d]={k:e.k,l:e.l,h:e.h,t:e.t,d:e.d,ts:e.ts};else if(e.a=='undone')delete c.done[e.k+'|'+e.d];else if(e.a=='note')c.notes[e.d]=e.n});
+  return DI.st=C}
+const diCls=()=>{const id=store.get('jc-class','');const c=id&&diState()[id];return c&&!c.arch?c:null};
+function diAdd(o){const c=diState()[o.c];const e=Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),ts:Date.now(),d:diToday(),cn:o.n||(c&&c.name)||''},o);diEv().push(e);diSave();diPush([e]);return e}
+/* items: brano, esempio, lezione */
+const diTuneItem=i=>({k:'b:'+T[i][0],l:T[i][0],h:'tune-'+i,t:'b'});
+const diRecItem=r=>({k:'e:'+recId(r),l:T[r.t][0]+' · '+tr('bars')+' '+barsTxt(r)+' — '+String(cadSentence(r)).replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>'),h:'tune-'+r.t+'-b'+r.b+'-'+(r.e||r.b),t:'e'});
+function diLesItem(){try{const ls=lessonsOf(CO.L),id=(ls[CO.les]||[])[0];if(!id)return null;return{k:'l:'+id,l:LV()[CO.L]+' · '+lessonTxt(id)[0],h:'learn',t:'l'}}catch(e){return null}}
+const diDates=(c,k)=>Object.values(c.done).filter(x=>x.k==k).map(x=>x.d).sort();
+function diBtn(it){const c=diCls();if(!c||!it)return'';const ds=diDates(c,it.k),on=ds.includes(diToday()),prev=ds.filter(d=>d!=diToday());
+  return `<button class="dib${on?' on':''}" data-di="${esc(JSON.stringify(it))}" aria-pressed="${on}" title="${esc(dt('doneT')+(prev.length?' · '+dt('doneB',prev.map(diShortD).join(', ')):''))}">✓ ${esc(dt('done'))}${prev.length?`<small>${esc(prev.length)}×</small>`:''}</button>`}
+function diToggle(it,d){const c=diCls()||(d&&diState()[store.get('jc-class','')]);if(!c)return;d=d||diToday();const on=!!c.done[it.k+'|'+d];
+  diAdd(on?{c:c.id,a:'undone',k:it.k,d}:{c:c.id,a:'done',k:it.k,l:it.l,h:it.h,t:it.t,d});
+  document.querySelectorAll('.dib[data-di]').forEach(b=>{try{const x=JSON.parse(b.dataset.di);if(x.k==it.k)b.outerHTML=diBtn(x)}catch(e){}});if(document.body.dataset.view=='diario')renderDiario()}
+/* what is played with a class active: kept as suggestions (this browser only) */
+function diHeard(it,b){const c=diCls();if(!c||!it)return;const H=jget('jc-diary-heard',{}),d=diToday(),day=((H[c.id]=H[c.id]||{})[d]=H[c.id][d]||{});const x=day[it.k]||(day[it.k]={l:it.l,h:it.h,t:it.t,n:0});x.n++;
+  if(b){x.b=x.b?[Math.min(x.b[0],b[0]),Math.max(x.b[1],b[1])]:b;x.l=it.l+' · '+tr('bars')+' '+(x.b[0]==x.b[1]?x.b[0]:x.b[0]+'–'+x.b[1]);x.h='tune-'+it.h.split('-')[1]+'-b'+x.b[0]+'-'+x.b[1]}
+  const keep=Object.keys(H[c.id]).sort().slice(-120);Object.keys(H[c.id]).forEach(k=>{if(!keep.includes(k))delete H[c.id][k]});store.set('jc-diary-heard',JSON.stringify(H))}
+function diOnPlay(seq){try{if(!diCls()||document.body.dataset.view!='tunes'||TU.i<0||!SONGS||!SONGS[TU.i])return;const S=SONGS[TU.i],bpb=S.bpb||4;let lo=1e9,hi=-1;
+  seq.forEach(it=>{if(!it||!it.notes||it.tonic)return;const c=S.s.find(c=>c[11]===it.notes);if(c){const b=Math.floor(c[1]/bpb+1e-6)+1;lo=Math.min(lo,b);hi=Math.max(hi,b)}});
+  if(hi>0)diHeard(diTuneItem(TU.i),[lo,hi])}catch(e){}}
+function diOnCard(r){try{if(!diCls())return;diHeard(diRecItem(r));if(document.body.dataset.view=='learn'&&$('l-lesson')&&!$('l-lesson').hidden)diHeard(diLesItem())}catch(e){}}
+/* header button and class manager */
+function diHead(){let b=$('cls-b');if(!b){b=document.createElement('button');b.id='cls-b';b.className='dob clsb';b.type='button';const m=$('menu');m.parentNode.insertBefore(b,m)}
+  const c=diCls();b.classList.toggle('on',!!c);b.innerHTML=`<span aria-hidden="true">👥</span><span class="cbl">${esc(c?c.name:dt('cls'))}</span>`;b.title=c?dt('cls')+': '+c.name:dt('clsNone')}
+function diManager(){const S=diState(),cur=store.get('jc-class',''),act=Object.values(S).filter(c=>!c.arch).sort((a,b)=>a.name.localeCompare(b.name)),arc=Object.values(S).filter(c=>c.arch);
+  const row=c=>`<div class="clsr${c.id==cur?' on':''}" data-cid="${esc(c.id)}"><span class="cn">${esc(c.name)}${c.id==cur?` <small>· ${esc(dt('clsOn'))}</small>`:''}</span><span class="acts">${c.id==cur?'':`<button class="main" data-ca="use">${esc(dt('clsUse'))}</button>`}<button data-ca="log">${esc(dt('clsDiary'))}</button><button class="ghost" data-ca="ren">✎ ${esc(dt('clsRen'))}</button><button class="ghost" data-ca="arch">${esc(dt('clsArch'))}</button></span></div>`;
+  openModal(dt('clsT'),`<p class="note">${esc(dt('clsHint'))}</p><div class="clsl">${act.map(row).join('')}<div class="clsr${cur&&S[cur]&&!S[cur].arch?'':' on'}"><span class="cn">${esc(dt('clsNone'))}</span><span class="acts">${cur&&S[cur]&&!S[cur].arch?`<button data-ca="none">${esc(dt('clsUse'))}</button>`:''}</span></div></div>
+   <form id="cls-f" class="clsadd"><input id="cls-n" maxlength="60" placeholder="${esc(dt('clsNew'))}" autocomplete="off"><button class="main" type="submit">${esc(dt('clsAdd'))}</button></form>
+   ${arc.length?`<details class="clsarc"><summary>${esc(dt('clsArchL'))} (${arc.length})</summary>${arc.map(c=>`<div class="clsr" data-cid="${esc(c.id)}"><span class="cn">${esc(c.name)}</span><span class="acts"><button data-ca="log">${esc(dt('clsDiary'))}</button><button class="ghost" data-ca="rest">${esc(dt('clsRest'))}</button></span></div>`).join('')}</details>`:''}`);
+  $('cls-f').onsubmit=e=>{e.preventDefault();const n=$('cls-n').value.trim();if(!n)return;const id='c'+Date.now().toString(36);diAdd({c:id,a:'class',n});store.set('jc-class',id);diAfter();diManager()};
+  $('help-b').onclick=e=>{const b=e.target.closest('[data-ca]');if(!b)return;const r=b.closest('[data-cid]'),id=r&&r.dataset.cid,a=b.dataset.ca;
+    if(a=='none'){store.set('jc-class','');diAfter();diManager()}else if(a=='use'){store.set('jc-class',id);diAfter();diManager()}
+    else if(a=='log'){$('help').hidden=true;DI.view=id;if(location.hash=='#diario')renderDiario();else location.hash='diario'}
+    else if(a=='arch'||a=='rest'){diAdd({c:id,a:'arch',v:a=='arch'?1:0});if(a=='arch'&&store.get('jc-class','')==id)store.set('jc-class','');diAfter();diManager()}
+    else if(a=='ren'){const sp=r.querySelector('.cn');sp.innerHTML=`<form class="clsadd"><input maxlength="60" value="${esc(S[id].name)}"><button class="main" type="submit">OK</button></form>`;const f=sp.querySelector('form'),inp=f.querySelector('input');inp.focus();inp.select();
+      f.onsubmit=ev=>{ev.preventDefault();const n=inp.value.trim();if(n&&n!=S[id].name)diAdd({c:id,a:'rename',n});diAfter();diManager()}}}}
+function diAfter(){diHead();try{refreshAll()}catch(e){}if(document.body.dataset.view=='diario')renderDiario()}
+/* the log page */
+function diSummary(c){const H=(jget('jc-diary-heard',{})[c.id])||{},done=Object.values(c.done),days=new Set([...done.map(x=>x.d),...Object.keys(c.notes).filter(d=>c.notes[d]),...Object.keys(H)]);
+  const u=t=>new Set(done.filter(x=>x.t==t).map(x=>x.k)).size;return{H,done,days:[...days].sort().reverse(),meet:new Set(done.map(x=>x.d)).size,tunes:u('b'),ex:u('e'),les:u('l')}}
+function renderDiario(){const box=$('v-diario');if(!box)return;const S=diState(),all=Object.values(S).sort((a,b)=>(a.arch-b.arch)||a.name.localeCompare(b.name));
+  let id=DI.view&&S[DI.view]?DI.view:store.get('jc-class','');if(!S[id])id=(all[0]||{}).id;const c=S[id];setCtx({});
+  if(!c){box.innerHTML=`<h2>${esc(dt('dTitle'))}</h2><p class="note">${esc(dt('dNone'))}</p><button class="main" data-dg="cls">👥 ${esc(dt('cls'))}</button>`;return}
+  DI.view=id;const Z=diSummary(c),kl={b:dt('kBrano'),e:dt('kEs'),l:dt('kLes')};
+  const link=x=>`<a href="#${esc(x.h||'')}">${esc(x.l)}</a>`;
+  const days=Z.days.map(d=>{const dn=Z.done.filter(x=>x.d==d).sort((a,b)=>a.ts-b.ts),hd=Object.entries(Z.H[d]||{}).filter(([k])=>!c.done[k+'|'+d]);
+    return `<section class="panel dday" data-d="${esc(d)}"><h3>${esc(diFmtD(d))}</h3>
+     ${dn.length?`<ul class="dlist">${dn.map(x=>`<li><button class="dib on" data-dd="${esc(d)}" data-di="${esc(JSON.stringify({k:x.k,l:x.l,h:x.h,t:x.t}))}" aria-pressed="true" title="${esc(dt('done'))}">✓</button><span class="dk">${esc(kl[x.t]||'')}</span>${link(x)}</li>`).join('')}</ul>`:''}
+     ${hd.length?`<p class="note dh">${esc(dt('heard'))}</p><ul class="dlist sug">${hd.map(([k,x])=>`<li><button class="dib" data-dd="${esc(d)}" data-di="${esc(JSON.stringify({k,l:x.l,h:x.h,t:x.t}))}">${esc(dt('heardB'))}</button><span class="dk">${esc(kl[x.t]||'')}</span>${link(x)}</li>`).join('')}</ul>`:''}
+     <label class="note dnl">${esc(dt('note'))}<textarea data-dn="${esc(d)}" rows="2" maxlength="1000" placeholder="${esc(dt('notePh'))}">${esc(c.notes[d]||'')}</textarea></label></section>`}).join('');
+  const today=diToday(),hasToday=Z.days.includes(today)||!!(diCls()&&diCls().id==c.id);
+  const todayBox=!Z.days.includes(today)&&diCls()&&diCls().id==c.id?`<section class="panel dday" data-d="${today}"><h3>${esc(diFmtD(today))}</h3><p class="note">${esc(dt('dEmpty'))}</p><label class="note dnl">${esc(dt('note'))}<textarea data-dn="${today}" rows="2" maxlength="1000" placeholder="${esc(dt('notePh'))}"></textarea></label></section>`:'';
+  box.innerHTML=`<div class="dhead"><h2>${esc(dt('dTitle'))}</h2><select id="d-sel" aria-label="${esc(dt('cls'))}">${all.map(x=>`<option value="${esc(x.id)}"${x.id==id?' selected':''}>${esc(x.name)}${x.arch?' ('+esc(dt('clsArch').toLowerCase())+')':''}</option>`).join('')}</select></div>
+   <div class="dstats">${[[Z.meet,'cMeet'],[Z.tunes,'cTunes'],[Z.ex,'cEx'],[Z.les,'cLes']].map(([n,k])=>`<div><b>${fmt(n)}</b><span>${esc(dt(k))}</span></div>`).join('')}</div>
+   <div class="acts dacts"><button data-dg="cls">👥 ${esc(dt('clsT'))}</button><button data-dg="csv">⤓ ${esc(dt('csv'))}</button><button data-dg="print">${esc(dt('print'))}</button>${diKey()?`<button data-dg="sync">↻ ${esc(dt('sync'))}</button>`:''}</div>
+   ${todayBox}${days||(todayBox?'':`<p class="note">${esc(dt('dEmpty'))}</p>`)}`}
+function diCsv(id){const c=diState()[id];if(!c)return;const Z=diSummary(c),q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',kl={b:dt('kBrano'),e:dt('kEs'),l:dt('kLes')};
+  const rows=[[LANG=='it'?'Data':'Date',LANG=='it'?'Tipo':'Type',LANG=='it'?'Voce':'Item',LANG=='it'?'Note':'Notes']];
+  Z.days.slice().reverse().forEach(d=>{const dn=Z.done.filter(x=>x.d==d).sort((a,b)=>a.ts-b.ts);dn.forEach((x,j)=>rows.push([d,kl[x.t]||'',x.l,j?'':c.notes[d]||'']));if(!dn.length&&c.notes[d])rows.push([d,'','',c.notes[d]])});
+  const txt='﻿'+rows.map(r=>r.map(q).join(LANG=='it'?';':',')).join('\r\n'),fn='diario-'+c.name.replace(/[^\w\- ]+/g,'').replace(/\s+/g,'-')+'-'+diToday()+'.csv';
+  if(window.claude&&window.claude.use){window.claude.use('downloads').then(d=>{if(!d)return alertToast('—');return d.save({filename:fn,data:txt})}).catch(()=>{});return}
+  const b=new Blob([txt],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+/* Google Sheet: only with the teacher's personal key (DIARIO_KEY in the script) */
+const diKey=()=>window.JC_DATA?'':store.get('jc-dkey','');
+const diUrl=()=>window.JC_FEEDBACK_URL||'';
+function diPush(evs){const k=diKey(),u=diUrl();if(!k||!u||!evs.length)return;try{fetch(u,{method:'POST',mode:'no-cors',keepalive:evs.length<40,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'diario',key:k,events:evs})}).catch(()=>{})}catch(e){}}
+function diPull(loud){const k=diKey(),u=diUrl();if(!k||!u)return;fetch(u+(u.includes('?')?'&':'?')+'q=diario&key='+encodeURIComponent(k)).then(r=>r.json()).then(d=>{
+  if(!d||!d.ok||!Array.isArray(d.events)){if(loud)alertToast(dt('syncNo'));return}const have=new Set(diEv().map(e=>e.id)),srv=new Set(d.events.map(e=>e&&e.id));let n=0;
+  d.events.forEach(e=>{if(e&&e.id&&!have.has(e.id)){diEv().push(e);n++}});if(n)diSave();const miss=diEv().filter(e=>!srv.has(e.id));for(let i=0;i<miss.length;i+=200)diPush(miss.slice(i,i+200));
+  if(n){diHead();if(document.body.dataset.view=='diario')renderDiario()}if(loud)alertToast(dt('synced'))}).catch(()=>{if(loud)alertToast(dt('syncNo'))})}
+function diSetRow(){const na=!diUrl()||window.JC_DATA,k=diKey();return `<div class="setrow" id="dk-row"><b>${esc(dt('setK'))}</b>${na?'':`<form id="dk-f" class="clsadd"><input id="dk-in" type="password" autocomplete="off" placeholder="${esc(dt('setKPh'))}" value="${esc(k)}"><button type="submit">${esc(dt('setKSave'))}</button></form>`}<p>${esc(dt('setKP'))}</p><p class="note">${esc(na?dt('setKNA'):k?dt('setKOn'):dt('setKOff'))}</p></div>`}
+document.addEventListener('submit',e=>{if(e.target.id!='dk-f')return;e.preventDefault();const v=$('dk-in').value.trim();store.set('jc-dkey',v);alertToast(v?dt('setKOn'):dt('setKOff'));if(v)diPull(true);openSettings()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-di]');if(b){e.preventDefault();e.stopPropagation();try{diToggle(JSON.parse(b.dataset.di),b.dataset.dd)}catch(x){}return}
+  if(e.target.closest&&e.target.closest('#cls-b')){diManager();return}
+  const g=e.target.closest&&e.target.closest('[data-dg]');if(g){const a=g.dataset.dg;if(a=='cls')diManager();else if(a=='csv')diCsv(DI.view);else if(a=='print')try{window.print()}catch(x){}else if(a=='sync')diPull(true)}},true);
+document.addEventListener('change',e=>{if(e.target.id=='d-sel'){DI.view=e.target.value;renderDiario();return}const t=e.target.closest&&e.target.closest('[data-dn]');if(t){const c=diState()[DI.view];if(!c)return;const v=t.value.trim();if(v!=(c.notes[t.dataset.dn]||''))diAdd({c:c.id,a:'note',d:t.dataset.dn,n:v})}});
+{const st=document.createElement('style');st.textContent=`.clsb .cbl{max-width:14ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.clsb.on{border-color:var(--accent,#c0392b);color:var(--accent,#c0392b)}
+@media(max-width:700px){.clsb .cbl{max-width:8ch}.clsb{padding:0 8px}}
+@media(max-width:430px){.clsb .cbl{display:none}.clsb{min-width:46px;justify-content:center}}
+.dib{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:500 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}.dib small{opacity:.7;font-size:11px}
+.dib.on{background:#1e8e5a;border-color:#1e8e5a;color:#fff}
+.clsl{display:grid;gap:6px;margin:10px 0}.clsr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}.clsr.on{border-color:#1e8e5a}.clsr .cn{font-weight:600}.clsr .acts{display:flex;flex-wrap:wrap;gap:6px}
+.clsadd{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.clsadd input{flex:1 1 180px;font-size:16px;min-height:40px}.clsarc{margin-top:10px}
+.dhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}.dhead select{font-size:16px;min-height:40px;width:auto}
+.dstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}.dstats div{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--paper)}.dstats b{display:block;font-size:26px;line-height:1.1}.dstats span{font-size:13px;opacity:.8}
+.dacts{margin-bottom:12px}.dday{margin:10px 0}.dday h3{margin:0 0 8px;text-transform:capitalize}.dlist{list-style:none;padding:0;margin:0 0 8px;display:grid;gap:6px}.dlist li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dlist .dk{font-size:12px;opacity:.7;min-width:5.5em}.dlist.sug li{opacity:.85}.dh{margin:6px 0 4px}
+.dnl{display:block;margin-top:6px}.dnl textarea{width:100%;font-size:16px;margin-top:4px}
+@media print{header,nav,#player,.dacts,.dhead select,.dlist.sug,.dh,#toast{display:none!important}.dib{border:0;background:none;color:#000}.dnl textarea{border:0;resize:none}}`;document.head.appendChild(st)}
+{const ref=$('v-stats');if(ref&&!$('v-diario')){const sec=document.createElement('section');sec.id='v-diario';sec.hidden=true;ref.parentNode.insertBefore(sec,ref.nextSibling)}VIEWS.push('diario');diHead();setTimeout(()=>diPull(false),2500)}
 }
