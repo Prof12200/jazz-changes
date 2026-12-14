@@ -536,7 +536,12 @@ function setStep(st){CO.step=st;stopAll();renderLearn();if(st=='quiz'&&lQuiz&&!l
 function goLesson(k,quiet){const ls=lessonsOf(CO.L);if(!ls.length)return;CO.les=Math.max(0,Math.min(k,ls.length-1));CO.page=0;CO.step='ex';CO.lq={ok:0,n:0};stopAll();store.set('jc-les',CO.les);
   if(!quiet)setLast({t:'lesson',L:CO.L,les:CO.les});
   const lid=ls[CO.les][0],pool=(CO.pools[CO.L][lid]||[]).slice(),asked=new Set();
-  lQuiz=quiz2($('l-quiz'),{n:()=>5,lvl:()=>CO.L,next:()=>{const c=pool.filter(i=>!asked.has(i));const src=c.length?c:pool;if(!src.length)return null;const i=src[Math.floor(Math.random()*src.length)];asked.add(i);return qFromRec(i)},
+  /* quiz of a lesson (14/12): mixes the lesson with cases of the other lessons of this level and of the earlier levels, so the answer is never known in advance */
+  const qKey=i=>R[i].k+'|'+R[i].g+'|'+R[i].sh+'|'+R[i].m,qCnt={};pool.forEach(i=>qCnt[qKey(i)]=(qCnt[qKey(i)]||0)+1);const qTop=Object.keys(qCnt).sort((a,b)=>qCnt[b]-qCnt[a])[0];
+  const others=[];for(let L=0;L<=CO.L;L++)lessonsOf(L).forEach(([id])=>{if(L==CO.L&&id==lid)return;(CO.pools[L][id]||[]).forEach(i=>{if(qKey(i)!=qTop)others.push(i)})});
+  let qPlan=[];
+  lQuiz=quiz2($('l-quiz'),{n:()=>5,lvl:()=>CO.L,next:st=>{if(st.i==0&&!st.hist.length&&(!qPlan.length||qPlan.used))qPlan=shuffle([1,1,0,0,Math.random()<.5?1:0]);qPlan.used=1;
+      const fromLesson=!others.length||qPlan[st.i%5]!==0,base=fromLesson?pool:others;const c=base.filter(i=>!asked.has(i));const src=c.length?c:base;if(!src.length)return null;const i=src[Math.floor(Math.random()*src.length)];asked.add(i);return qFromRec(i)},
     onAnswer:(q,ok)=>{CO.lq.n++;if(ok)CO.lq.ok++;if(CO.lq.ok>=4&&!CO.done.has(lid)){CO.done.add(lid);store.set('jc-done',[...CO.done].join(','))}renderLhint();renderStepsw()},
     onDone:(st,root)=>{const b=root.querySelector('.q2rec');if(b)b.innerHTML=`<p class="hsub">${esc(CO.done.has(lid)?tr('lessonDone'):tr('lessonProg',CO.lq.ok,CO.lq.n))}</p>`;renderStepsw()}});lQuiz.started=false;
   renderLearn()}
@@ -2136,7 +2141,7 @@ const ALIAS=[
  [/^(maj7#11|\^7#11|maj9#11|\^9#11|M7#11|maj7\(#11\))$/,'maj7#11'],[/^(maj7#5|\^7#5|M7#5)$/,'maj7#5'],
  [/^(6|69|6\/9|M6|add9|2)$/,'6'],[/^(m|-|min|mi)$/,'m'],[/^(|M|maj|\^)$/,'maj'],
  [/^(m7|-7|mi7|min7|m9|-9|m11|-11|m13)$/,'m7'],[/^(m6|-6|m69|-69|m6\/9)$/,'m6'],
- [/^(mM7|m\^7|-\^7|mmaj7|m\(maj7\)|-\^9|mM9)$/,'mM7'],[/^(mb6|-b6|m#5|-#5)$/,'m(b6)'],
+ [/^(mM7|mMaj7|mMaj9|mmaj9|m\^7|-\^7|-maj7|mmaj7|m\(maj7\)|m\(Maj7\)|-\^9|mM9)$/,'mM7'],[/^(mb6|-b6|m#5|-#5)$/,'m(b6)'],
  [/^(7|9|13|dom7)$/,'7'],[/^(7sus|7sus4|9sus|9sus4|13sus|sus|sus4|11|7susadd3)$/,'7sus'],
  [/^(7b9sus|7susb9|7b13sus)$/,'7sus(b9)'],
  [/^(7b9|13b9|7b9b13|9b13|7b9b5)$/,'7b9'],[/^(7#9|7b9#9|13#9)$/,'7#9'],[/^(7#11|9#11|13#11|7b5|9b5|7\(#11\))$/,'7#11'],
