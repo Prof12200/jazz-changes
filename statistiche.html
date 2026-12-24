@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Statistiche del repertorio</title>
+<meta name="claude:search" content="Prototipo della pagina Statistiche di un'app di ear training: panoramica del repertorio analizzato e grafici calcolati su 1.382 standard jazz e 25.856 frammenti pop. Mostra dove modulano i brani per stile, il legame fra tempo e tonalità lontane, l'inizio del bridge, le tonalità d'impianto e i prestiti modali nel pop. Una pagina di grafici in stile giornale con banda rossa iniziale.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141012);--ink:light-dark(#1a1416,#f1ecee);--mute:light-dark(#6b6266,#a59ca0);--line:light-dark(#e7e1e3,#2e2629);--band:light-dark(#8c1c2c,#5e1220);--acc:#ffd166;--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--card:light-dark(#faf7f8,#1c1619)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.08;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3.2vw,34px)}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--band);color:#fff;padding:28px 0 36px}
+header .kick{font-size:14px;opacity:.85;margin:0 0 14px}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:center}
+.hero p{max-width:34em;opacity:.95}
+.figs{display:flex;flex-wrap:wrap;gap:24px;margin-top:18px}
+.figs div{font-size:14px;opacity:.9;max-width:12em}.figs b{display:block;font:600 34px/1 Fraunces,serif;color:var(--acc);margin-bottom:4px}
+#hero{width:100%;height:320px;display:block}
+section{padding:44px 0;border-bottom:1px solid var(--line)}
+.lead{max-width:46em;color:var(--mute);margin:0 0 20px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:36px}
+.hm{display:grid;gap:2px;font-size:13px}
+.hm div{padding:8px 4px;text-align:center;border-radius:3px}
+.hm .rh{text-align:start;padding-inline-start:0;color:var(--ink)}
+.hm .ch{color:var(--mute);font-weight:600}.hm .ch.on{color:var(--ink);box-shadow:inset 0 -3px 0 var(--s2)}
+.hm .c{cursor:default}.scroll{overflow-x:auto}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.bar{height:16px;border-radius:0 4px 4px 0;background:var(--s1)}
+.row span:last-child{text-align:end;font-variant-numeric:tabular-nums}
+.sm h3{font-size:16px;margin:0 0 8px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.keys{display:grid;grid-template-columns:3em minmax(0,1fr) minmax(0,1fr);gap:4px 10px;align-items:center;font-size:14px}
+.keys .l{display:flex;justify-content:flex-end}.keys .l i,.keys .r i{display:block;height:14px;border-radius:4px 0 0 4px;background:var(--s1)}.keys .r i{border-radius:0 4px 4px 0;background:var(--s2)}
+.keys .k{text-align:center;font-weight:600}
+.lg{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;margin:0 0 12px}.lg span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px;background:var(--c)}
+#popl{width:100%;height:280px;display:block}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:6px;opacity:0;transition:opacity .1s;max-width:260px;z-index:9}
+.ovbar{display:flex;gap:2px;height:14px;border-radius:7px;overflow:hidden;margin:4px 0 16px}.ovbar i{display:block;min-width:6px}.ovg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}.ovg div{background:var(--card);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;font-size:14px}.ovg b{font:600 26px/1.1 Fraunces,serif}.ovg span{width:12px;height:12px;border-radius:3px}
+
+.anim .bar,.anim .keys i,.anim .ovbar i{transform-origin:left;transform:scaleX(0);transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.anim .keys .l i{transform-origin:right}
+.anim .in .bar,.anim .in .keys i,.anim .in.ovbar i,.anim .in .ovbar i{transform:scaleX(1)}
+.anim .hm .c{opacity:0;transition:opacity .5s}.anim .in .hm .c,.anim .in.hm .c{opacity:1}
+.anim svg .ln{transition:stroke-dashoffset 1.4s ease-out}.anim svg .dt{opacity:0;transition:opacity .4s .9s}.anim .in svg .dt{opacity:1}
+@media(prefers-reduced-motion:reduce){.anim *{transition:none!important}}
+
+.hmw{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,320px);gap:28px;align-items:start}
+@media(max-width:900px){.hmw{grid-template-columns:minmax(0,1fr)}.cof{max-width:340px;margin:0 auto}}
+.hm .c{cursor:pointer}.hm .c.sel{outline:3px solid var(--s2);outline-offset:-1px}
+.cof{margin:0}.cof svg{width:100%;display:block}.cof figcaption{font-size:14px;color:var(--mute);text-align:center;margin-top:6px;min-height:3em}
+.cof .k{fill:var(--card);stroke:var(--line)}.cof .k.home{fill:var(--ink)}.cof .k.tg{fill:var(--s2)}
+.cof text{font-size:11px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}.cof .home+text{fill:var(--bg)}.cof .tg+text{fill:#fff}
+.cof .arr{fill:none;stroke:var(--s2);stroke-width:3;stroke-linecap:round}
+.tempo{background:var(--card)}
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:24px;align-items:center}.tctl{max-width:720px;margin:0 0 18px}
+@media(max-width:600px){.tgrid{grid-template-columns:minmax(0,1fr) 64px;gap:12px}}
+.metro{text-align:center}.metro svg{width:100%;max-width:72px;height:auto;display:block;margin:0 auto}
+.mbody{fill:var(--band)}.mscale{stroke:#fff;stroke-opacity:.35;stroke-dasharray:2 6}.mrod{stroke:#fff;stroke-width:3;stroke-linecap:round}.mweight{fill:var(--acc)}.mpin{fill:#fff}
+#pend{transform-origin:100px 205px;animation:swing var(--per,2s) ease-in-out infinite alternate}
+@keyframes swing{from{transform:rotate(-26deg)}to{transform:rotate(26deg)}}
+@media(prefers-reduced-motion:reduce){#pend{animation:none}}
+.tbpm{margin:6px 0;font-size:12px;line-height:1.3;color:var(--mute)}.tbpm b{font:600 20px/1 Fraunces,serif;color:var(--ink)}
+#tsl{width:100%;height:44px;accent-color:var(--band)}
+.tlab{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:-6px}@media(max-width:600px){.tlab span:nth-child(2n){visibility:hidden}}
+.tbtn{margin-top:4px;min-height:44px;min-width:44px;padding:0;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}.tbtn[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.tstats{display:grid;gap:14px}
+.ts{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3.2em;gap:12px;align-items:center;font-size:15px}
+.ts .tr{height:18px;border-radius:0 5px 5px 0;background:var(--line);position:relative;overflow:hidden}
+.ts .tf{position:absolute;inset:0 auto 0 0;background:var(--s1);border-radius:0 5px 5px 0;transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.ts b{text-align:end;font-variant-numeric:tabular-nums;font-size:18px}
+@media(max-width:600px){.ts{grid-template-columns:minmax(0,8em) minmax(0,1fr) 2.8em;font-size:13px}}
+.need{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.need div{background:var(--card);padding:16px 18px;border-radius:8px}.need b{display:block;margin-bottom:4px}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details li{margin:4px 0;color:var(--mute)}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}#hero{height:260px}}
+@media(max-width:600px){.row{grid-template-columns:7.5em minmax(0,1fr) 2.6em}.hm{font-size:11px}}
+.gh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px}.gh h2{margin-bottom:.3em}.gen{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card)}.gen button{border:0;background:none;font:600 14px Inter,system-ui,sans-serif;color:var(--mute);padding:6px 16px;border-radius:999px;cursor:pointer}.gen button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.wrow{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px;margin:7px 0}.wst{display:flex;height:16px;border-radius:4px;overflow:hidden}.wst i{display:block}.wrow span:last-child{text-align:end;font-variant-numeric:tabular-nums;color:var(--mute)}
+.nsest{background:repeating-linear-gradient(135deg,var(--s2) 0 3px,#fff 3px 6px)!important;opacity:.8;border-radius:0 4px 4px 0}.nsestleg{display:flex;gap:6px;align-items:center;font-size:12px;color:#777;margin-top:6px}.nsestleg i{display:inline-block;width:14px;height:10px;margin-left:8px}
+</style></head><body>
+<header><div class="w">
+<p class="kick">Harmony Atlas · Statistiche del repertorio completo</p>
+<div class="hero"><div>
+<h1>Ballad e brani veloci vanno lontano, lo swing lento resta a casa</h1>
+<p>Quota di standard che toccano almeno una tonalità a tre o più quinte dall'impianto, in ordine di velocità. Il legame fra tempo e tonalità lontane non è una retta: è una U.</p>
+<div class="figs"><div><b data-n="1382">1.382</b>standard jazz in questo grafico</div><div><b data-n="37" data-s="%">37%</b>degli up-tempo va lontano</div><div><b data-n="15" data-s="%">15%</b>degli swing lenti</div></div>
+</div><svg id="hero" role="img" aria-label="Quota di brani con tonalità lontane per stile, in ordine di velocità"></svg></div>
+</div></header>
+<section class="ov"><div class="w">
+<h2>Il repertorio analizzato: oltre 1.430 brani</h2>
+<p class="lead">I grafici di questa parte usano gli standard jazz e, in fondo, il pop di Hooktheory come confronto.</p>
+<div class="ovbar"><i style="flex:1382;background:var(--s1)"></i><i style="flex:46;background:var(--s2)"></i><i style="flex:5;background:var(--s3)"></i><i style="flex:1;background:#8a5cd6"></i></div>
+<div class="ovg">
+<div><span style="background:var(--s1)"></span><b data-n="1382">1.382</b>Jazz standard</div>
+<div><span style="background:var(--s2)"></span><b data-n="46">46</b>Popular internazionale</div>
+<div><span style="background:var(--s3)"></span><b data-n="5">5</b>Canzoni italiane</div>
+<div><span style="background:#8a5cd6"></span><b>1</b>Musica classica (Chopin)</div>
+</div>
+</div></section>
+
+<section><div class="w">
+<h2>Dove vanno gli standard maggiori, stile per stile</h2>
+<p class="lead">Ogni casella è la quota di brani maggiori di quello stile che hanno almeno una dominante che risolve su quel grado (una tonicizzazione, non sempre una modulazione vera). Guarda la colonna del VIm: le ballad ci vanno nel 36% dei casi, i brani even 8ths / funk nel 18%.</p>
+<div class="hmw"><div><div class="scroll"><div class="hm" id="hm" style="min-width:600px"></div></div>
+<p class="note">Più scura = più frequente. Clicca una casella: la freccia va sul circolo delle quinte e la cadenza II–V–I suona (in Do).</p></div>
+<figure class="cof"><svg id="cof" viewBox="-160 -160 320 320" role="img" aria-label="Circolo delle quinte con la meta della cadenza"></svg><figcaption id="cofc">Scegli una casella della tabella.</figcaption></figure></div>
+</div></section>
+
+<section class="tempo"><div class="w">
+<div class="gh"><h2>Cambia il tempo, cambia l'armonia</h2><div class="gen" role="group" aria-label="Genere"><button type="button" data-gen="jazz" aria-pressed="true">Jazz</button><button type="button" data-gen="pop" aria-pressed="false">Pop</button></div></div>
+<p class="lead" data-jz="Sposta il cursore dalla ballad all'up tempo: il metronomo accanto ai numeri prende la velocità tipica dello stile (♪ per sentirlo) e le barre mostrano come cambiano gli standard di quello stile." data-pp="Sposta il cursore dai pezzi lenti a quelli veloci: il metronomo prende la velocità della fascia (♪ per sentirlo) e le barre mostrano come cambiano i frammenti pop di quella fascia.">Sposta il cursore dalla ballad all'up tempo: il metronomo accanto ai numeri prende la velocità tipica dello stile (♪ per sentirlo) e le barre mostrano come cambiano gli standard di quello stile.</p>
+<div class="tctl"><input type="range" id="tsl" min="0" max="4" step="1" value="0" aria-label="Stile e tempo"><div class="tlab"><span>Ballad</span><span>Swing lento</span><span>Swing medio</span><span>Medium up</span><span>Up tempo</span></div></div>
+<div class="tgrid">
+<div class="tstats" id="tstats"></div>
+<div class="metro"><svg viewBox="0 0 200 240" aria-hidden="true"><path d="M60 228 L140 228 L118 40 L82 40 Z" class="mbody"/><line x1="100" y1="200" x2="100" y2="40" class="mscale"/><g id="pend"><line x1="100" y1="205" x2="100" y2="52" class="mrod"/><rect x="88" y="92" width="24" height="18" rx="3" class="mweight" id="mw"/></g><circle cx="100" cy="205" r="6" class="mpin"/></svg>
+<div class="tbpm"><b id="tbpm">60</b> BPM<br><span id="tname">Ballad</span></div>
+<button id="tick" class="tbtn" aria-pressed="false" aria-label="Senti il metronomo">♪</button></div>
+</div>
+<p class="note" id="tnote">BPM indicativi dello stile: iReal non dà il metronomo dei singoli brani.</p>
+</div></section>
+<section><div class="w">
+<div class="gh"><h2>Più si corre, meno diminuiti</h2><div class="gen" role="group" aria-label="Genere"><button type="button" data-gen="jazz" aria-pressed="true">Jazz</button><button type="button" data-gen="pop" aria-pressed="false">Pop</button></div></div>
+<p class="lead" data-jz="Tre ingredienti armonici, quota di brani che li usano almeno una volta. I diminuiti calano a metà passando dalla ballad all'up-tempo; la bossa ama i minori e i sostituti di tritono." data-pp="Gli stessi tre ingredienti nei frammenti pop, per fascia di BPM. Nel pop i sostituti di tritono quasi non esistono, i diminuiti restano intorno al 10% e risalgono solo nei pezzi più veloci, i minori crescono con il tempo.">Tre ingredienti armonici, quota di brani che li usano almeno una volta. I diminuiti calano a metà passando dalla ballad all'up-tempo; la bossa ama i minori e i sostituti di tritono.</p>
+<div class="two" id="sm"></div>
+</div></section>
+
+<section class="s2"><div class="w">
+<div class="gh"><h2>Il basso non suona sempre la fondamentale</h2><div class="gen" role="group" aria-label="Genere"><button type="button" data-gen="jazz" aria-pressed="true">Jazz</button><button type="button" data-gen="pop" aria-pressed="false">Pop</button></div></div>
+<p class="lead">Accordi in rivolto o con un basso diverso (C/E, G7/B, F/G): quanto spesso compaiono e quale nota va al basso. <span id="invlead"></span></p>
+<div class="two"><div class="sm in"><h3>Accordi con il basso diverso dalla fondamentale</h3><div id="invbars"></div></div>
+<div class="sm in"><h3>Quale nota va al basso</h3><div id="invcat"></div><p class="note" id="invnote"></p></div></div>
+</div></section>
+<section class="s2"><div class="w">
+<div class="gh"><h2>Quanto si fa aspettare la risoluzione</h2><div class="gen" role="group" aria-label="Genere"><button type="button" data-gen="jazz" aria-pressed="true">Jazz</button><button type="button" data-gen="pop" aria-pressed="false">Pop</button></div></div>
+<p class="lead">Ogni volta che una dominante risolve una quinta sotto, contiamo quanti tempi dura la dominante prima dell'arrivo, compresi i ritardi (V7sus4 → V7) e le dominanti ripetute. Più la barra scura è lunga, più a lungo si resta in attesa. <span id="wlead"></span></p>
+<div class="lg" id="wleg"></div><div id="wbars"></div><p class="note" id="wnote"></p>
+</div></section>
+<section><div class="w two">
+<div><h2>Dove comincia il bridge</h2>
+<p class="lead">Primo accordo della sezione B nei 933 standard maggiori che ne hanno una. Il I e il IV dominano, e il Vm7 è spesso il primo passo verso il IV (Vm7–I7–IV). Il III7 è l'attacco dei Rhythm changes.</p>
+<div id="br"></div></div>
+<div><h2>Jazz e pop non suonano nelle stesse tonalità</h2>
+<p class="lead">Tonalità d'impianto, in percentuale sul proprio corpus. Il jazz vive nelle tonalità dei fiati (F, Eb, Bb), il pop in quelle di chitarra e voce (C, D, A, E).</p>
+<div class="lg"><span style="--c:var(--s1)">Jazz (1.382 standard)</span><span style="--c:var(--s2)">Pop (25.856 frammenti)</span></div>
+<div class="keys" id="keys"></div></div>
+</div></section>
+
+<section><div class="w two">
+<div><h2>Nel pop, più veloce vuol dire più minore</h2>
+<p class="lead">Quota di frammenti in minore e di brani maggiori con un prestito, per fascia di tempo (BPM misurati sull'audio). Contro l'idea "minore = lento": i pezzi veloci sono più spesso minori e più carichi di bVII e bVI.</p>
+<div class="lg"><span style="--c:var(--s1)">in minore</span><span style="--c:var(--s2)">usa il bVII</span><span style="--c:var(--s3)">usa il bVI</span></div>
+<svg id="popl" role="img" aria-label="Pop: minore e prestiti per fascia di tempo"></svg>
+<p class="note">Oltre 140 BPM alcuni brani potrebbero essere contati a tempo doppio.</p></div>
+<div><h2>Di quanto sale il pop quando modula</h2>
+<p class="lead">787 cambi di tonalità fra due tonalità dello stesso modo, in 413 frammenti, per intervallo. Il salto di terza minore in su è il più comune: più del doppio del classico "mezzo tono in su" del finale.</p>
+<div id="kc"></div></div>
+</div></section>
+
+<section><div class="w">
+<h2>Da dove vengono questi numeri</h2>
+<details><summary>Come sono calcolati i numeri</summary><ul>
+<li>Jazz: 1.382 standard dal corpus JazzStandards (iReal). I brani senza tonalità indicata sono in Do, come in iReal.</li>
+<li>Tonicizzazione: un accordo di dominante seguito da un accordo maggiore o minore una quarta sopra. Il grado d'arrivo è letto rispetto alla tonalità d'impianto.</li>
+<li>Tonalità lontana: arrivo a tre o più quinte dall'impianto sul circolo delle quinte (una tonalità minore conta come la sua relativa maggiore).</li>
+<li>Stili raggruppati: Ballad; Swing lento (Slow Swing, Medium Slow); Swing medio; Medium Up; Up Tempo; Bossa / latin (Bossa Nova, Latin, Samba, Afro); Valzer; Even 8ths / funk.</li>
+<li>Pop: 25.856 frammenti di Hooktheory; BPM dall'allineamento con l'audio; modo e cambi di tonalità dalle annotazioni. Nel grafico dei cambi contano solo quelli fra tonalità dello stesso modo (maggiore → maggiore, minore → minore): i passaggi a parallela o relativa sono esclusi.</li>
+<li>Calcolo rapido e indipendente dall'analisi dell'app: le cadenze riconosciute da Harmony Atlas possono dare numeri diversi di qualche punto.</li>
+</ul></details>
+</div></section>
+<div class="tip" id="tip"></div>
+<script>
+{
+const S={"styles": [{"g": "Ballad", "n": 273, "nmaj": 239, "minor": 12, "far": 36, "dim": 44, "subv": 34, "tg": {"IIm": 65, "IIIm": 21, "IV": 50, "V": 11, "VIm": 36, "bII": 3, "bIII": 9, "III": 8, "bVI": 8, "VI": 3, "bVII": 2, "II": 4}}, {"g": "Swing lento", "n": 59, "nmaj": 49, "minor": 17, "far": 15, "dim": 37, "subv": 25, "tg": {"IIm": 57, "IIIm": 14, "IV": 47, "V": 6, "VIm": 22, "bII": 4, "bIII": 2, "III": 6, "bVI": 6, "VI": 0, "bVII": 2, "II": 0}}, {"g": "Swing medio", "n": 506, "nmaj": 452, "minor": 11, "far": 24, "dim": 40, "subv": 28, "tg": {"IIm": 59, "IIIm": 15, "IV": 48, "V": 7, "VIm": 32, "bII": 2, "bIII": 6, "III": 8, "bVI": 5, "VI": 4, "bVII": 2, "II": 2}}, {"g": "Swing medio-veloce", "n": 136, "nmaj": 111, "minor": 18, "far": 29, "dim": 37, "subv": 25, "tg": {"IIm": 56, "IIIm": 10, "IV": 41, "V": 5, "VIm": 20, "bII": 4, "bIII": 5, "III": 13, "bVI": 9, "VI": 5, "bVII": 5, "II": 4}}, {"g": "Swing veloce", "n": 151, "nmaj": 116, "minor": 23, "far": 37, "dim": 21, "subv": 20, "tg": {"IIm": 59, "IIIm": 7, "IV": 29, "V": 4, "VIm": 22, "bII": 6, "bIII": 13, "III": 8, "bVI": 12, "VI": 3, "bVII": 9, "II": 6}}, {"g": "Bossa / latin", "n": 112, "nmaj": 69, "minor": 38, "far": 36, "dim": 24, "subv": 35, "tg": {"IIm": 48, "IIIm": 13, "IV": 28, "V": 4, "VIm": 22, "bII": 12, "bIII": 19, "III": 14, "bVI": 6, "VI": 3, "bVII": 9, "II": 4}}, {"g": "Valzer", "n": 88, "nmaj": 64, "minor": 27, "far": 39, "dim": 19, "subv": 27, "tg": {"IIm": 50, "IIIm": 16, "IV": 25, "V": 5, "VIm": 30, "bII": 6, "bIII": 9, "III": 8, "bVI": 6, "VI": 5, "bVII": 5, "II": 3}}, {"g": "Even 8ths / funk", "n": 53, "nmaj": 39, "minor": 26, "far": 28, "dim": 15, "subv": 28, "tg": {"IIm": 13, "IIIm": 5, "IV": 18, "V": 8, "VIm": 18, "bII": 5, "bIII": 13, "III": 10, "bVI": 10, "VI": 5, "bVII": 3, "II": 8}}], "bridge": {"n": 933, "top": [["I", 165], ["IV", 134], ["IIm", 95], ["Vm", 83], ["IIIm", 50], ["VIm", 46], ["III7", 41], ["IVm", 34], ["III", 34], ["I7", 33]]}, "keys": {"names": ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"], "jazz": [288, 41, 63, 219, 16, 290, 2, 145, 79, 38, 189, 12], "pop": [3761, 1462, 2961, 1716, 2626, 2130, 1442, 2700, 1174, 2848, 1425, 1611], "nj": 1382, "nh": 25856}, "pop": [{"l": "sotto 80", "n": 1974, "minor": 32, "kc": 1.5, "bor": {"bVII": 12, "bVI": 6, "IVm": 9, "bIII": 5}}, {"l": "80–100", "n": 3204, "minor": 31, "kc": 1.1, "bor": {"bVII": 11, "bVI": 7, "IVm": 8, "bIII": 5}}, {"l": "100–120", "n": 3956, "minor": 38, "kc": 1.4, "bor": {"bVII": 12, "bVI": 7, "IVm": 8, "bIII": 6}}, {"l": "120–140", "n": 5831, "minor": 43, "kc": 1.7, "bor": {"bVII": 11, "bVI": 7, "IVm": 7, "bIII": 6}}, {"l": "oltre 140", "n": 7022, "minor": 43, "kc": 3.1, "bor": {"bVII": 17, "bVI": 13, "IVm": 11, "bIII": 8}}], "kc": {"songs": 413, "iv": [62, 84, 134, 89, 66, 16, 72, 68, 76, 84, 36]}, "popmodes": [["maggiore", 13033], ["minore", 10151], ["misolidio", 1007], ["dorico", 988], ["lidio", 272], ["frigio", 269], ["altro", 97], ["minore armonico", 39]], "exVIm": ["A Lovely Way To Spend An Evening", "A Nightingale Sang In Berkeley Square", "A Time For Love", "After You", "All My Tomorrows", "All The Way", "Alone Too Long", "Among My Souvenirs"], "exFar": [["A Ballad", "Ballad"], ["A Flower Is A Lovesome Thing", "Ballad"], ["A Ghost Of A Chance", "Ballad"], ["A Nightingale Sang In Berkeley Square", "Ballad"], ["Airegin", "Swing veloce"], ["Aisha", "Ballad"], ["Always And Forever", "Ballad"], ["Angel Eyes", "Ballad"], ["Autumn In New York", "Ballad"], ["Bat, The", "Ballad"]]};
+const $=id=>document.getElementById(id),tip=$('tip');
+const show=(e,t)=>{tip.textContent=t;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+12,innerWidth-270)+'px';tip.style.top=(e.clientY+14)+'px'},hide=()=>tip.style.opacity=0;
+const ST=S.styles, tempo=['Ballad','Swing lento','Swing medio','Swing medio-veloce','Swing veloce'];
+const short={'Ballad':'Ballad','Swing lento':'Swing lento','Swing medio':'Swing medio','Swing medio-veloce':'Medium up','Swing veloce':'Up tempo','Bossa / latin':'Bossa / latin','Valzer':'Valzer','Even 8ths / funk':'Even 8ths / funk'};
+function hero(){const svg=$('hero'),W=svg.clientWidth,H=svg.clientHeight,p={l:34,r:16,t:20,b:44};
+ const pts=tempo.map((g,i)=>{const s=ST.find(x=>x.g==g);return{g,v:s.far,n:s.n,x:p.l+(W-p.l-p.r)*i/(tempo.length-1),y:p.t+(H-p.t-p.b)*(1-s.far/45)}});
+ let h='';[0,15,30,45].forEach(v=>{const y=p.t+(H-p.t-p.b)*(1-v/45);h+=`<line x1="${p.l}" x2="${W-p.r}" y1="${y}" y2="${y}" stroke="#fff" stroke-opacity=".18"/><text x="${p.l-8}" y="${y+4}" fill="#fff" fill-opacity=".7" font-size="12" text-anchor="end">${v}%</text>`});
+ h+=`<polyline class="ln" points="${pts.map(q=>q.x+','+q.y).join(' ')}" fill="none" stroke="#fff" stroke-width="2.5"/>`;
+ const an=i=>i==0?'start':i==tempo.length-1?'end':'middle';pts.forEach((q,i)=>{h+=`<g class="dt"><circle cx="${q.x}" cy="${q.y}" r="7" fill="#ffd166" stroke="${getComputedStyle(document.querySelector('header')).backgroundColor}" stroke-width="2"/><text x="${q.x}" y="${q.y-14}" fill="#fff" font-size="15" font-weight="600" text-anchor="middle">${q.v}%</text></g><text x="${q.x+(i==0?-8:i==tempo.length-1?8:0)}" y="${H-14}" fill="#fff" font-size="12" text-anchor="${an(i)}">${W<520?['Ballad','Lento','Medio','M. up','Up'][i]:short[q.g]}</text><circle cx="${q.x}" cy="${q.y}" r="20" fill="transparent" data-t="${q.g}: ${q.v}% di ${q.n} brani"/>`});
+ 
+ svg.innerHTML=h}
+function heat(){const T=['IIm','IIIm','IV','V','VIm','bII','bIII','III','bVI','VI','bVII','II'],el=$('hm');
+ el.style.gridTemplateColumns=`minmax(7em,1.6fr) repeat(${T.length},minmax(0,1fr))`;
+ const ramp=['#eef5fe','#cce3fd','#9dc8f7','#6aabf1','#338ced','#2370cd','#1757ac','#0e3d7e'];
+ let h='<div></div>'+T.map(t=>`<div class="ch${t=='VIm'?' on':''}">${t}</div>`).join('');
+ ST.forEach(s=>{h+=`<div class="rh">${short[s.g]}</div>`+T.map(t=>{const v=s.tg[t],k=Math.min(7,Math.floor(v/9));return`<div class="c" data-d="${t}" data-g="${short[s.g]}" data-v="${v}" style="background:${ramp[k]};color:${k>3?'#fff':'#1a1416'}" data-t="${short[s.g]} → ${t}: ${v}% dei ${s.nmaj} brani maggiori">${v}</div>`}).join('')});
+ el.innerHTML=h}
+function bars(rows,max,color){return rows.map(([l,v,t])=>`<div class="row" data-t="${t||''}"><span>${l}</span><div class="bar" style="width:${100*v/max}%;background:${color||'var(--s1)'}"></div><span>${v}%</span></div>`).join('')}
+let GEN='jazz';const PT=[{"l": "sotto 80", "bpm": 70, "n": 1839, "nmaj": 1189, "far": 2, "VIm": 5, "dim": 11, "subv": 1, "minor": 32, "nall": 2000}, {"l": "80–100", "bpm": 90, "n": 2918, "nmaj": 1889, "far": 2, "VIm": 3, "dim": 9, "subv": 1, "minor": 32, "nall": 3259}, {"l": "100–120", "bpm": 110, "n": 3551, "nmaj": 2071, "far": 2, "VIm": 3, "dim": 9, "subv": 1, "minor": 37, "nall": 3950}, {"l": "120–140", "bpm": 130, "n": 5209, "nmaj": 2662, "far": 2, "VIm": 2, "dim": 8, "subv": 1, "minor": 44, "nall": 5845}, {"l": "oltre 140", "bpm": 155, "n": 6198, "nmaj": 3269, "far": 4, "VIm": 5, "dim": 16, "subv": 2, "minor": 42, "nall": 6894}];
+function sm(){if(GEN=='pop'){const M=[['Accordi diminuiti','dim','var(--s1)'],['Sostituti di tritono','subv','var(--s2)'],['Frammenti in minore','minor','var(--s3)']];$('sm').innerHTML=M.map(([t,k,c])=>`<div class="sm in"><h3>${t}</h3>${bars(PT.map(b=>[b.l+' BPM',b[k],`${b.l} BPM: ${b[k]}% di ${k=='minor'?b.nall:b.n} frammenti`]),50,c)}</div>`).join('');return}
+ const order=[...tempo,'Bossa / latin','Valzer','Even 8ths / funk'];
+ const M=[['Accordi diminuiti','dim','var(--s1)'],['Sostituti di tritono','subv','var(--s2)'],['Brani in minore','minor','var(--s3)']];
+ $('sm').innerHTML=M.map(([t,k,c])=>`<div class="sm"><h3>${t}</h3>${bars(order.map(g=>{const s=ST.find(x=>x.g==g);return[short[g],s[k],`${short[g]}: ${s[k]}% di ${s.n} brani`]}),50,c)}</div>`).join('')}
+function bridge(){const n=S.bridge.n;$('br').innerHTML=bars(S.bridge.top.map(([d,c])=>[d,Math.round(100*c/n),`${d}: ${c} brani su ${n}`]),20)}
+function keys(){const K=S.keys,o=[0,7,2,9,4,11,6,1,8,3,10,5];let h='<div class="note" style="grid-column:2;text-align:end;margin:0">jazz</div><div class="k"></div><div class="note" style="margin:0">pop</div>';
+ h='<div></div><div class="note" style="text-align:end;margin:0">jazz</div><div class="note" style="margin:0">pop</div>';
+ o.forEach(i=>{const j=100*K.jazz[i]/K.nj,p=100*K.pop[i]/K.nh;h+=`<div class="k">${K.names[i]}</div><div class="l" data-t="Jazz in ${K.names[i]}: ${K.jazz[i]} brani (${j.toFixed(0)}%)"><i style="width:${j/22*100}%"></i></div><div class="r" data-t="Pop in ${K.names[i]}: ${K.pop[i]} frammenti (${p.toFixed(0)}%)"><i style="width:${p/22*100}%"></i></div>`});
+ $('keys').innerHTML=h}
+function popl(){const svg=$('popl'),W=svg.clientWidth,H=svg.clientHeight,p={l:38,r:14,t:16,b:30},P=S.pop,ymax=50;
+ const X=i=>p.l+(W-p.l-p.r)*i/(P.length-1),Y=v=>p.t+(H-p.t-p.b)*(1-v/ymax);let h='';
+ [0,10,20,30,40,50].forEach(v=>h+=`<line x1="${p.l}" x2="${W-p.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" stroke-opacity=".12"/><text x="${p.l-8}" y="${Y(v)+4}" font-size="12" fill="currentColor" fill-opacity=".6" text-anchor="end">${v}%</text>`);
+ P.forEach((b,i)=>h+=`<text x="${X(i)}" y="${H-8}" font-size="12" fill="currentColor" fill-opacity=".7" text-anchor="${i==0?'start':i==P.length-1?'end':'middle'}">${W<520?['<80','80','100','120','140+'][i]:b.l}</text>`);
+ const ser=[['minor',b=>b.minor,'var(--s1)','in minore'],['bVII',b=>b.bor.bVII,'var(--s2)','maggiori con bVII'],['bVI',b=>b.bor.bVI,'var(--s3)','maggiori con bVI']];
+ ser.forEach(([k,f,c,l])=>{h+=`<polyline class="ln" points="${P.map((b,i)=>X(i)+','+Y(f(b))).join(' ')}" fill="none" stroke="${c}" stroke-width="2"/>`;P.forEach((b,i)=>h+=`<circle class="dt" cx="${X(i)}" cy="${Y(f(b))}" r="5" fill="${c}" stroke="var(--bg)" stroke-width="2"/><circle cx="${X(i)}" cy="${Y(f(b))}" r="14" fill="transparent" data-t="${b.l} BPM, ${l}: ${f(b)}% (${b.n} frammenti)"/>`)});
+ svg.style.color='var(--ink)';svg.innerHTML=h}
+function kc(){const n=S.kc.iv.reduce((a,b)=>a+b,0),L=['+1 (mezzo tono su)','+2 (tono su)','+3 (terza min. su)','+4 (terza magg. su)','+5 (quarta su)','tritono','+7 (quarta giù)','−4 (terza magg. giù)','−3 (terza min. giù)','−2 (tono giù)','−1 (mezzo tono giù)'];
+ $('kc').innerHTML=bars(S.kc.iv.map((c,i)=>[L[i],Math.round(100*c/n),`${L[i]}: ${c} cambi`]),20,'var(--s2)')}
+function all(){hero();heat();sm();bridge();keys();popl();kc()}
+all();const ro=new ResizeObserver(()=>{hero();popl()});ro.observe(document.body);
+
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function prepLines(root){root.querySelectorAll('svg .ln').forEach(l=>{const L=l.getTotalLength();l.style.strokeDasharray=L;l.style.strokeDashoffset=root.classList.contains('in')||RM?0:L})}
+function count(el){const to=+el.dataset.n;if(RM){return}const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1100),v=Math.round(to*(1-(1-k)**3));el.textContent=v.toLocaleString('it-IT')+(el.dataset.s||'');if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+document.documentElement.classList.add('anim');
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;el.classList.add('in');el.querySelectorAll('svg .ln').forEach(l=>l.style.strokeDashoffset=0);el.querySelectorAll('[data-n]').forEach(count);io.unobserve(el)}),{threshold:.1});
+document.querySelectorAll('header .hero, section .w, .two>div, .sm').forEach(el=>{prepLines(el);io.observe(el)});
+const ro2=new ResizeObserver(()=>document.querySelectorAll('header .hero, section .w').forEach(prepLines));ro2.observe(document.body);
+
+/* ---- tempo + metronome ---- */
+const TB=[60,90,130,180,250],TS=tempo;
+const MET=[['Tonalità lontane (≥3 quinte)','far'],['Cadenza al VIm (brani maggiori)','VIm'],['Accordi diminuiti','dim'],['Sostituti di tritono','subv'],['Brani in minore','minor']];
+const tsEl=$('tstats');tsEl.innerHTML=MET.map(([l,k])=>`<div class="ts"><span>${l}</span><div class="tr"><div class="tf" data-k="${k}"></div></div><b data-k="${k}">0%</b></div>`).join('');
+let AC=null,tickOn=false,tickT=null,beat=0;
+const ac=()=>AC||(AC=new (window.AudioContext||window.webkitAudioContext)());
+function click(hi){const a=ac(),o=a.createOscillator(),g=a.createGain();o.frequency.value=hi?1500:1000;g.gain.setValueAtTime(.0001,a.currentTime);g.gain.exponentialRampToValueAtTime(.4,a.currentTime+.002);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.06);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.07)}
+function setTempo(i){const pop=GEN=='pop',g=TS[i],s=pop?PT[i]:ST.find(x=>x.g==g),bpm=pop?PT[i].bpm:TB[i];$('tbpm').textContent=bpm;$('tname').textContent=pop?PT[i].l+' BPM':short[g];
+ document.documentElement.style.setProperty('--per',(60/bpm)+'s');const pend=$('pend');pend.style.animation='none';pend.offsetWidth;pend.style.animation='';
+ const v=pop?{far:s.far,VIm:s.VIm,dim:s.dim,subv:s.subv,minor:s.minor}:{far:s.far,VIm:s.tg.VIm,dim:s.dim,subv:s.subv,minor:s.minor};
+ tsEl.querySelectorAll('.tf').forEach(e=>e.style.width=(v[e.dataset.k]/50*100)+'%');
+ tsEl.querySelectorAll('b').forEach(e=>{const to=v[e.dataset.k],from=parseInt(e.textContent)||0,t0=performance.now();const f=t=>{const k=RM?1:Math.min(1,(t-t0)/600);e.textContent=Math.round(from+(to-from)*k)+'%';if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
+ if(tickOn){clearInterval(tickT);beat=0;tickT=setInterval(()=>click(beat++%4==0),60000/bpm)}}
+$('tsl').addEventListener('input',e=>setTempo(+e.target.value));
+$('tick').addEventListener('click',e=>{tickOn=!tickOn;e.currentTarget.setAttribute('aria-pressed',tickOn);e.currentTarget.textContent=tickOn?'■':'♪';e.currentTarget.setAttribute('aria-label',tickOn?'Ferma il metronomo':'Senti il metronomo');clearInterval(tickT);if(tickOn){ac().resume();beat=0;const bpm=TB[+$('tsl').value];click(true);beat=1;tickT=setInterval(()=>click(beat++%4==0),60000/bpm)}});
+setTempo(0);
+/* ---- circle of fifths + cadence ---- */
+const NM=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'],NMm=['Cm','C#m','Dm','Ebm','Em','Fm','F#m','Gm','G#m','Am','Bbm','Bm'];
+const DG={I:0,bII:1,II:2,bIII:3,III:4,IV:5,'#IV':6,V:7,bVI:8,VI:9,bVII:10,VII:11};
+const pos=(pc,minor)=>{const rel=minor?(pc+3)%12:pc,i=(rel*7)%12,a=(i*30-90)*Math.PI/180,r=minor?84:128;return[r*Math.cos(a),r*Math.sin(a)]};
+function drawCof(tg){let h='';for(let pc=0;pc<12;pc++)for(const m of[0,1]){const[x,y]=pos(pc,m),home=pc==0&&!m,t=tg&&tg.pc==pc&&tg.m==m;h+=`<circle class="k${home?' home':''}${t?' tg':''}" cx="${x}" cy="${y}" r="${m?15:18}"/><text x="${x}" y="${y}">${m?NMm[pc]:NM[pc]}</text>`}
+ if(tg){let[x0,y0]=pos(0,0),[x1,y1]=pos(tg.pc,tg.m);const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+  x0+=ux*20;y0+=uy*20;x1-=ux*(tg.m?19:22);y1-=uy*(tg.m?19:22);
+  let mx=(x0+x1)/2,my=(y0+y1)/2;const bend=L<70?34:L*.18;mx+=-uy*bend;my+=ux*bend;if(L>=70){mx*=.7;my*=.7}
+  h+=`<defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--s2)"/></marker></defs><path class="arr" id="arr" marker-end="url(#ah)" d="M${x0.toFixed(1)},${y0.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}"/>`}
+ $('cof').innerHTML=h;const a=$('arr');if(a){const L=a.getTotalLength();a.style.strokeDasharray=L;a.style.strokeDashoffset=RM?0:L;a.getBoundingClientRect();a.style.transition=RM?'none':'stroke-dashoffset 1.6s ease-in-out';a.style.strokeDashoffset=0}}
+drawCof(null);
+const mf=n=>440*2**((n-69)/12);
+function chord(notes,t,d){const a=ac();notes.forEach(n=>{const o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain(),f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=1800;o.type='triangle';o2.type='sine';o.frequency.value=o2.frequency.value=mf(n);o2.detune.value=6;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.09,t+.02);g.gain.exponentialRampToValueAtTime(.03,t+d*.6);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(f);o2.connect(f);f.connect(g).connect(a.destination);o.start(t);o2.start(t);o.stop(t+d+.05);o2.stop(t+d+.05)})}
+const near=(pcs,c)=>pcs.map(p=>{let n=48+p;while(n<c-6)n+=12;while(n>c+6)n-=12;return n}).sort((a,b)=>a-b);
+function cadence(pc,minor){const a=ac();a.resume();const t=a.currentTime+.05,d=.85,ii=(pc+2)%12,v=(pc+7)%12;
+ const iiC=minor?[0,3,6,10]:[0,3,7,10],tC=minor?[0,3,7,10]:[0,4,7,11];
+ const S=[[ii,iiC],[v,[0,4,10,13]],[pc,tC]];
+ // home chord first: C maj7
+ chord([48,...near([4,7,11],64)],t,d);chord([36],t,d);
+ S.forEach(([r,iv],k)=>{const tt=t+(k+1)*d;chord([36+((r)%12)],tt,d*(k==2?1.8:1));chord(near(iv.map(x=>(r+x)%12),64),tt,d*(k==2?1.8:1))})}
+$('hm').addEventListener('click',e=>{const c=e.target.closest('.c');if(!c)return;$('hm').querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');
+ const t=c.dataset.d,m=t.endsWith('m'),pc=DG[m?t.slice(0,-1):t];drawCof({pc,m});
+ const name=m?NMm[pc]:NM[pc];$('cofc').textContent=`${c.dataset.g} → ${t}: in Do, da C a ${name}. ${c.dataset.v}% dei brani maggiori dello stile.`;cadence(pc,m)});
+document.addEventListener('pointermove',e=>{const t=e.target.closest('[data-t]');t&&t.dataset.t?show(e,t.dataset.t):hide()});
+
+
+const S2={"jazz": [{"g": "Ballad", "n": 273, "acc": 12697, "inv": 3.9, "braniinv": 45, "cat": {"terza": 25, "quinta": 23, "settima": 29, "altra nota": 23}, "nw": 2311, "w": [82, 17, 1, 0], "sus": 5, "media": 2.3}, {"g": "Swing lento", "n": 59, "acc": 2374, "inv": 4.1, "braniinv": 51, "cat": {"terza": 40, "quinta": 35, "settima": 19, "altra nota": 6}, "nw": 393, "w": [80, 17, 3, 0], "sus": 1, "media": 2.4}, {"g": "Swing medio", "n": 506, "acc": 20118, "inv": 2.8, "braniinv": 34, "cat": {"terza": 27, "quinta": 29, "settima": 23, "altra nota": 21}, "nw": 3539, "w": [65, 31, 4, 0], "sus": 2, "media": 2.8}, {"g": "Medium up", "n": 136, "acc": 4937, "inv": 3.9, "braniinv": 29, "cat": {"terza": 24, "quinta": 27, "settima": 23, "altra nota": 26}, "nw": 793, "w": [61, 35, 3, 1], "sus": 1, "media": 3.0}, {"g": "Up tempo", "n": 151, "acc": 5378, "inv": 2.3, "braniinv": 27, "cat": {"terza": 28, "quinta": 29, "settima": 21, "altra nota": 22}, "nw": 936, "w": [58, 36, 5, 1], "sus": 1, "media": 3.1}, {"g": "Bossa / latin", "n": 112, "acc": 4302, "inv": 6.8, "braniinv": 47, "cat": {"terza": 26, "quinta": 25, "settima": 15, "altra nota": 35}, "nw": 551, "w": [37, 56, 6, 1], "sus": 7, "media": 3.7}, {"g": "Valzer", "n": 88, "acc": 3157, "inv": 9.4, "braniinv": 48, "cat": {"terza": 27, "quinta": 22, "settima": 25, "altra nota": 27}, "nw": 402, "w": [20, 72, 8, 0], "sus": 3, "media": 3.0}, {"g": "Even 8ths / funk", "n": 53, "acc": 1745, "inv": 12.4, "braniinv": 55, "cat": {"terza": 29, "quinta": 17, "settima": 25, "altra nota": 29}, "nw": 148, "w": [55, 39, 5, 1], "sus": 25, "media": 3.1}, {"g": "tutti", "n": 1382, "acc": 54828, "inv": 4.2, "braniinv": 38, "cat": {"terza": 27, "quinta": 25, "settima": 23, "altra nota": 24}, "nw": 9085, "w": [65, 31, 3, 0], "sus": 3, "media": 2.8}], "pop": [{"g": "sotto 80", "n": 2000, "acc": 30212, "inv": 15.9, "braniinv": 53, "cat": {"terza": 55, "quinta": 33, "settima": 12, "altra nota": 0}, "nw": 857, "w": [74, 23, 3, 0], "sus": 13, "media": 2.2, "stima": 1.1, "catS": {"terza": 52, "quinta": 31, "settima": 11, "altra nota": 6}}, {"g": "80–100", "n": 3259, "acc": 48934, "inv": 14.0, "braniinv": 45, "cat": {"terza": 51, "quinta": 38, "settima": 12, "altra nota": 0}, "nw": 1012, "w": [65, 31, 4, 0], "sus": 17, "media": 2.5, "stima": 1.1, "catS": {"terza": 47, "quinta": 35, "settima": 11, "altra nota": 7}}, {"g": "100–120", "n": 3950, "acc": 62035, "inv": 14.0, "braniinv": 43, "cat": {"terza": 50, "quinta": 38, "settima": 12, "altra nota": 0}, "nw": 1282, "w": [54, 38, 7, 1], "sus": 13, "media": 2.8, "stima": 1.2, "catS": {"terza": 46, "quinta": 35, "settima": 11, "altra nota": 8}}, {"g": "120–140", "n": 5845, "acc": 94265, "inv": 12.3, "braniinv": 41, "cat": {"terza": 52, "quinta": 35, "settima": 12, "altra nota": 0}, "nw": 1614, "w": [49, 41, 9, 1], "sus": 15, "media": 3.0, "stima": 0.9, "catS": {"terza": 49, "quinta": 33, "settima": 12, "altra nota": 7}}, {"g": "oltre 140", "n": 6894, "acc": 122399, "inv": 16.2, "braniinv": 51, "cat": {"terza": 52, "quinta": 36, "settima": 12, "altra nota": 0}, "nw": 3339, "w": [41, 40, 17, 2], "sus": 9, "media": 3.4, "stima": 0.9, "catS": {"terza": 49, "quinta": 34, "settima": 12, "altra nota": 5}}, {"g": "tutti", "n": 25856, "acc": 421298, "inv": 14.5, "braniinv": 46, "cat": {"terza": 52, "quinta": 36, "settima": 12, "altra nota": 0}, "nw": 9329, "w": [51, 37, 11, 1], "sus": 13, "media": 3.0, "stima": 1.0, "catS": {"terza": 48, "quinta": 34, "settima": 11, "altra nota": 7}}], "bk": ["fino a 2 tempi", "3–4 tempi", "5–8 tempi", "oltre 8 tempi"]};
+const WC=['#cfe3f8','#7fb2ea','#2f6fcf','#163f7e'];
+function s2(){const pop=GEN=='pop',L=pop?S2.pop:S2.jazz,rows=L.filter(r=>r.g!='tutti'),all=L.find(r=>r.g=='tutti'),lab=r=>pop?r.g+' BPM':short[r.g]||r.g,unit=pop?'frammenti':'brani';
+ $('invlead').textContent=pop?`Nel pop è in rivolto il ${String(all.inv).replace('.',',')}% degli accordi, e il ${all.braniinv}% dei frammenti ne ha almeno uno. Con la stima dei bassi estranei si arriva a circa il ${String(Math.round(10*(all.inv+all.stima))/10).replace('.',',')}%.`:`Negli standard è in rivolto il ${String(all.inv).replace('.',',')}% degli accordi, ma il ${all.braniinv}% dei brani ne ha almeno uno.`;
+ $('invbars').innerHTML=pop?rows.map(r=>`<div class="row" data-t="${lab(r)}: ${String(r.inv).replace('.',',')}% in rivolto + circa ${String(r.stima).replace('.',',')}% con basso estraneo (stima), su ${r.acc.toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.')} accordi"><span>${lab(r)}</span><div style="display:flex"><div class="bar" style="width:${100*r.inv/20}%;background:var(--s2);border-radius:0"></div><div class="bar nsest" style="width:${100*r.stima/20}%"></div></div><span style="white-space:nowrap">${String(r.inv).replace('.',',')}% <small style="color:#999">+${String(r.stima).replace('.',',')}</small></span></div>`).join('')+`<div class="nsestleg"><i style="background:var(--s2)"></i>rivolti registrati <i class="nsest"></i>basso estraneo, stima</div>`:bars(rows.map(r=>[lab(r),r.inv,`${lab(r)}: ${r.inv}% di ${r.acc.toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.')} accordi (${r.n} ${unit})`]),pop?20:15,'var(--s2)');
+ const K=[['terza','La terza (I/3: C/E)'],['quinta','La quinta (I/5: C/G)'],['settima','La settima (V7/7: G7/F)'],['altra nota','Un\'altra nota (F/G, pedali)']],cc=['#f47230','#f9a66c','#fcd2b0','#c9bfc3'];
+ $('invcat').innerHTML=K.map(([k,l],i)=>pop?`<div class="row" data-t="${l}: ${all.catS[k]}% degli accordi con il basso diverso${k=='altra nota'?' (stima)':''}"><span>${l}${k=='altra nota'?' · stima':''}</span><div class="bar${k=='altra nota'?' nsest':''}" style="width:${all.catS[k]}%;${k=='altra nota'?'':'background:'+cc[i]}"></div><span>${k=='altra nota'?'≈':''}${all.catS[k]}%</span></div>`:`<div class="row" data-t="${l}: ${all.cat[k]}% dei rivolti"><span>${l}</span><div class="bar" style="width:${all.cat[k]}%;background:${cc[i]}"></div><span>${all.cat[k]}%</span></div>`).join('');
+ $('invnote').textContent=pop?'Hooktheory registra solo i rivolti veri (terza, quinta, settima al basso). Un accordo come F/G o Bb/C finisce sotto un altro nome, di solito G7sus4, G9sus4 o G11. La stima conta questi accordi in stato fondamentale (circa l\'1% di tutti gli accordi). È grezza in due sensi: alcuni sono veri accordi sus, e altri F/G sono trascritti come semplice F e restano invisibili.':'Negli spartiti iReal il basso si scrive solo quando conta: chi suona ne aggiunge altri.';
+ $('wleg').innerHTML=S2.bk.map((b,i)=>`<span style="--c:${WC[i]}">${b}</span>`).join('');
+ $('wbars').innerHTML=rows.map(r=>`<div class="wrow" data-t="${lab(r)}: ${r.nw} risoluzioni, in media ${String(r.media).replace('.',',')} tempi di dominante; ritardo sus4 nel ${r.sus}%"><span>${lab(r)}</span><div class="wst">${r.w.map((v,i)=>`<i style="flex:${v};background:${WC[i]}"></i>`).join('')}</div><span>${String(r.media).replace('.',',')} t</span></div>`).join('');
+ $('wlead').textContent=pop?`Nel pop l'attesa si allunga con la velocità: sopra i 140 BPM una dominante su cinque dura più di una battuta.`:`Negli standard l'attesa è quasi sempre breve (due tempi o una battuta); bossa e valzer la allungano.`;
+ $('wnote').textContent=pop?`${all.nw.toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.')} risoluzioni in ${all.n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.')} frammenti di circa 9 battute. Ritardo sus4 nel ${all.sus}% dei casi.`:`${all.nw.toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.')} risoluzioni in 1.382 standard. Tempi indicativi: iReal divide la battuta in parti uguali. Ritardo sus4 nel ${all.sus}% dei casi.`}
+s2();
+function setGen(g){GEN=g;document.querySelectorAll('[data-gen]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gen==g));
+ document.querySelectorAll('[data-jz]').forEach(p=>p.textContent=g=='pop'?p.dataset.pp:p.dataset.jz);
+ const L=g=='pop'?PT.map(b=>b.l):['Ballad','Swing lento','Swing medio','Medium up','Up tempo'];document.querySelectorAll('.tlab span').forEach((e,i)=>e.textContent=L[i]);
+ $('tnote').textContent=g=='pop'?'BPM misurati sull\'audio di '+PT.reduce((a,b)=>a+b.nall,0).toLocaleString('it-IT')+' frammenti Hooktheory (circa 9 battute l\'uno): tonalità lontane e VIm sono sottostimati.':'BPM indicativi dello stile: iReal non dà il metronomo dei singoli brani.';
+ tsEl.querySelectorAll('.ts span').forEach((e,i)=>{if(MET[i][1]=='minor')e.textContent=g=='pop'?'Frammenti in minore':'Brani in minore'});
+ sm();s2();setTempo(+$('tsl').value)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gen]');if(b)setGen(b.dataset.gen)});
+}
+</script><script>(function(){if(parent===window)return;const send=()=>parent.postMessage({nsStatH:Math.ceil(document.documentElement.scrollHeight)},'*');new ResizeObserver(send).observe(document.body);window.addEventListener('load',send);send()})();</script>
+</body></html>

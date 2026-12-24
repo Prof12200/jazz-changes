@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentieri armonici</title>
+<meta name="claude:search" content="Mappa interattiva dei sentieri armonici di uno standard jazz. Si sceglie un brano e dal primo accordo si apre un albero di accordi possibili, con la probabilità calcolata sul repertorio; la strada scelta dal brano è in evidenza e l'albero cresce mentre suona. Una lista mostra i brani con parti in comune e il confronto disegna i due percorsi che si uniscono e si separano. Albero di probabilità degli accordi, harmony tree.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@400;600;700&display=swap">
+<style>
+/* Colori e caratteri dell'app Gradus Atlas: rosso solo per l'accordo dove siamo */
+:root{color-scheme:light dark;--bg:light-dark(#fdfdfb,#141414);--paper:light-dark(#fff,#1c1c1c);--ink:light-dark(#151515,#ededea);--mute:light-dark(#5d5c58,#a9a8a2);--line:light-dark(#e2e1da,#333331);--red:light-dark(#c8291f,#ff6f61);--chip:light-dark(#f3f2ed,#262625);
+--c0:light-dark(#d5e7f8,#0c3a66);--t0:light-dark(#0c447c,#b5d6f7);--l0:light-dark(#4f93d2,#4f93d2);
+--c1:light-dark(#dcdaf9,#3C3489);--t1:light-dark(#3C3489,#dcdaf9);--l1:light-dark(#8b83dd,#8b83dd);
+--c2:light-dark(#f8cfc1,#712B13);--t2:light-dark(#712B13,#fbd5c8);--l2:light-dark(#e58a6c,#d97a5b);
+--c3:light-dark(#cdede4,#0E4A3E);--t3:light-dark(#0E5A4A,#cdede4);--l3:light-dark(#4bab91,#4bab91);
+--c4:light-dark(#f4c0d1,#72243E);--t4:light-dark(#72243E,#f4c0d1);--l4:light-dark(#d0668a,#d0668a);
+--serif:'Source Serif 4',Georgia,serif}
+.tk{display:inline-block;font:600 12px/1.5 Inter,sans-serif;padding:0 6px;border-radius:5px;white-space:nowrap;vertical-align:1px}.tC{background:var(--c0);color:var(--t0)}.tA{background:var(--c1);color:var(--t1)}.tX{background:linear-gradient(100deg,var(--c0) 48%,var(--c1) 52%);color:var(--ink)}
+#mini{display:block;width:100%;height:92px;background:var(--paper);border-bottom:1px solid var(--line);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}#mini.dr{cursor:grabbing}#mini:focus{outline:none}#mini:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
+#mini text{font:600 12px Inter,sans-serif;fill:var(--mute)}#mini .vw{fill:var(--red);fill-opacity:.09;stroke:var(--red);stroke-width:1.5}#mini .no{fill:var(--red)}
+@media(max-width:640px){#mini{height:72px}}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;border-bottom:1px solid var(--line)}.stage #map{border-bottom:0}
+aside{border-left:1px solid var(--line);background:var(--paper);display:flex;flex-direction:column;max-height:700px}
+aside h3{font:700 19px/1.2 var(--serif);margin:14px 16px 0}.al{margin:6px 16px 0;font-size:14px;color:var(--mute);display:flex;gap:6px;align-items:center}.al select{min-height:36px;padding:0 6px}
+#tn{padding:0 16px 8px}#ls{overflow:auto;flex:1;border-top:1px solid var(--line);padding-bottom:10px}
+#ls h4{font:600 13px/1.3 Inter,sans-serif;color:var(--mute);margin:12px 16px 2px}#ls p{margin:12px 16px;color:var(--mute);font-size:15px}
+#ls button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;border:0;border-radius:0;background:none;min-height:44px;padding:6px 16px;font-size:15px;line-height:1.3}
+#ls button:hover,#ls button:focus-visible{background:var(--chip)}#ls button[aria-pressed=true]{background:var(--ink);color:var(--bg)}#ls .tk{flex:none}#ls small{color:var(--mute);font-weight:400;font-size:13px;margin-right:3px}#ls [aria-pressed=true] small{color:inherit}
+#cb b{font:700 18px var(--serif)}#cb .a,#cb .b{display:flex;align-items:center;gap:8px}#cb i{width:26px;height:6px;border-radius:3px}
+#cmp text{font-family:var(--serif);pointer-events:none}#cmp g.m{cursor:pointer}#cmp .r{font:500 13px Inter,sans-serif}#cmp g.cur rect{fill:var(--red);stroke:var(--red)}#cmp g.cur text{fill:light-dark(#fff,#1c0a08)}#cmp g.m:focus-visible rect{stroke:var(--red)}
+body.cmp .so{display:none}@media(min-width:960px){body.cmp aside{max-height:430px}}
+@media(max-width:959px){.stage{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line);max-height:460px}}
+#tn .tf,#pop .tf{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}#tn .tf button,#pop .tf button{min-height:26px;padding:0 7px;font:600 12px Inter,sans-serif;border:1.5px solid transparent;border-radius:6px}#tn .tf button,#pop.pin .tf button{min-height:34px}.tf button[aria-pressed=true]{border:1.5px solid;border-color:var(--ink)}.tf .off{opacity:.45}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.w{padding-inline:max(3vw,16px)}
+header{padding-block:18px 10px}
+h1{font:700 clamp(28px,4vw,38px)/1.05 var(--serif);margin:0}
+header p{margin:6px 0 0;color:var(--mute);max-width:70ch}
+button,input,select{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+button{cursor:pointer}button:hover{border-color:var(--mute)}
+input,select{font-size:16px}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.find{position:relative;flex:1 1 260px;max-width:420px}.find input{width:100%}
+#hits{position:absolute;z-index:30;left:0;right:0;top:48px;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px #0003;overflow:hidden}
+#cb .pl{background:var(--red);border-color:var(--red);color:light-dark(#fff,#1c0a08)}
+#hits button{display:block;width:100%;text-align:left;border:0;border-radius:0;padding:7px 14px}#hits button:hover,#hits button:focus{background:var(--chip)}
+#hits small,.sub{color:var(--mute);font-weight:400}#hits small{font-size:13px;margin-left:8px}
+.tune{padding-block:14px 8px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+h2{font:700 26px/1.15 var(--serif);margin:0}
+#fact{flex-basis:100%;margin:2px 0 0}
+#fact button{min-height:0;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.bar{padding-block:8px;border-block:1px solid var(--line);background:var(--paper)}
+#play{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:112px;font-weight:600}
+.ico{width:44px;padding:0;font-size:17px}
+.bar label{font-size:14px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.bar select{min-height:44px;padding:0 8px;font-size:16px}
+.opt{gap:8px 22px}.sp{flex:1}
+#pos{font-size:14px;color:var(--mute);white-space:nowrap}
+#map{overflow:auto hidden;background:var(--bg);position:relative;border-bottom:1px solid var(--line);-webkit-overflow-scrolling:touch}
+#map svg{display:block}
+#tree text{font-family:var(--serif);pointer-events:none}
+#tree g.n{cursor:pointer;transition:transform .45s ease,opacity .35s}
+#tree path{fill:none;stroke-linecap:round;transition:d .45s ease,opacity .35s}
+#tree.hl g.n:not(.on),#tree.hl path:not(.on){opacity:.13!important}
+#tree.hl .on{opacity:1!important}
+@keyframes in{from{opacity:0}}#tree .new{animation:in .5s ease}
+#lanes text{font:500 13px Inter,system-ui,sans-serif;fill:var(--mute)}
+g:focus{outline:none}#tree g.n:focus-visible rect{stroke:var(--red);stroke-width:3}
+#pop{position:fixed;z-index:40;width:min(282px,calc(100vw - 24px));max-height:min(400px,70vh);overflow:auto;background:var(--paper);border:1px solid var(--mute);border-radius:10px;box-shadow:0 8px 24px #0003;padding:9px 12px 10px;font-size:14px;line-height:1.35}
+#pop:not(.pin){pointer-events:none}
+#pop h3{font:600 14px/1.3 var(--serif);color:var(--mute);margin:0;padding-right:26px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px}
+#pop h3 b{font-size:21px;line-height:1.2;font-weight:700;padding:1px 9px;border-radius:7px}
+#pop p{margin:5px 0 0}#pop h4{font:600 13px/1.3 Inter,sans-serif;color:var(--mute);margin:8px 0 1px}
+#pop.short:not(.pin) ul~h4,#pop.short:not(.pin) ul~ul{display:none}#pop .gd{font-weight:600}#cmp .gd{font:600 14px Inter,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:5px}#pop ul{list-style:none;margin:0;padding:0}
+#pop li button{display:block;width:100%;text-align:left;min-height:0;padding:3px 0;border:0;border-radius:4px;background:none;font:500 14px/1.3 Inter,sans-serif}
+#pop li small{color:var(--mute);font-weight:400;font-size:13px;white-space:nowrap;margin-left:5px}
+#pop.pin li button{padding:7px 0}#pop.pin li button:hover{text-decoration:underline}
+#pop .x{position:absolute;right:2px;top:2px;border:0;background:none;width:36px;min-height:36px;padding:0;display:grid;place-items:center;color:var(--mute)}#pop.pin .x{color:var(--red)}
+#pop .act{margin-top:8px;gap:6px}#pop .act button{flex:1 1 auto;min-height:38px;padding:0 10px;font-size:14px}
+#pop:not(.pin) .act{display:none}
+footer{padding-block:14px 36px;font-size:14px;color:var(--mute)}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 10px;color:var(--ink)}
+.key span{display:flex;align-items:center;gap:6px}.key i{width:18px;height:14px;border-radius:4px}
+footer p{max-width:85ch;margin:6px 0}
+@media(prefers-reduced-motion:reduce){#tree *{transition:none!important;animation:none!important}}
+@media(max-width:640px){.bar label{flex:1 1 100%;justify-content:space-between}#sugg{flex-wrap:nowrap;overflow-x:auto;width:100%}#sugg button{flex:none}.sp{display:none}#pos{flex-basis:100%}}
+</style>
+</head>
+<body>
+<header class="w">
+  <h1>Sentieri armonici</h1>
+  <p>Ogni accordo apre molte strade. Il brano ne sceglie una sola.</p>
+  <p style="font-size:13px;margin-top:4px;opacity:.8">Strade calcolate sui 1.382 standard jazz: i brani pop, le canzoni italiane e Chopin non ci sono.</p>
+  <div class="row" style="margin-top:12px">
+    <div class="find"><input id="q" type="search" placeholder="Cerca un brano o un autore" aria-label="Cerca un brano o un autore" autocomplete="off"><div id="hits" hidden></div></div>
+    <div class="row" id="sugg"></div>
+  </div>
+</header>
+<div class="w tune"><h2 id="tt">Carico il repertorio…</h2><span class="sub" id="ts"></span><p id="fact"></p></div>
+<div class="bar w row" id="tb">
+  <button class="ico" id="rew" aria-label="Torna al primo accordo" title="Torna al primo accordo">⏮</button>
+  <button id="play">▶ Suona</button>
+  <button class="ico" id="prev" aria-label="Accordo precedente" title="Accordo precedente (freccia sinistra)">‹</button>
+  <button class="ico" id="next" aria-label="Accordo successivo" title="Accordo successivo (freccia destra)">›</button>
+  <span id="pos" aria-live="polite"></span><span class="sp"></span>
+  <button id="snd" aria-pressed="true">Suono al passaggio: sì</button>
+  <button id="hide" aria-pressed="false">Nascondi il seguito</button>
+  <button id="all" aria-pressed="false">Tutto il brano</button>
+</div>
+<p id="unl" class="w" hidden>Per sentire gli accordi passandoci sopra, clicca prima una volta in un punto qualsiasi della pagina.</p>
+<div class="bar w row" id="cb" hidden></div>
+<svg id="mini" role="slider" tabindex="0" aria-label="Miniatura del brano: trascina il riquadro per spostarti" aria-valuemin="1"></svg>
+<div class="stage">
+<div id="map" tabindex="0" aria-label="Mappa dei sentieri"><svg id="tree" role="group"></svg><svg id="lanes" aria-hidden="true"></svg><svg id="cmp" role="group" hidden></svg></div>
+<aside id="side"><h3>Brani con parti in comune</h3>
+  <label class="al">Almeno <select id="mn"><option>3</option><option selected>4</option><option>5</option><option>6</option></select> accordi di fila</label>
+  <div id="tn"></div><div id="ls"></div></aside>
+</div>
+<div class="bar opt w row">
+  <label>Tempo <select id="bpm"><option>60</option><option>80</option><option selected>100</option><option>120</option><option>160</option><option>200</option></select></label>
+  <label class="so">Ramificazioni: <span class="note">meno</span> <input type="range" id="thr" min="0.02" max="0.3" step="0.01" value="0.05" style="direction:rtl;width:140px;vertical-align:middle" aria-label="Soglia delle ramificazioni"> <span class="note">più</span> <b id="thrv">sopra il 5%</b></label>
+  <label class="so">Passi avanti <select id="dep"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+</div>
+<footer class="w">
+  <div class="key"><span><i style="background:var(--c0)"></i>maggiore</span><span><i style="background:var(--c1)"></i>minore</span><span><i style="background:var(--c2)"></i>dominante (7)</span><span><i style="background:var(--c3)"></i>semidiminuito</span><span><i style="background:var(--c4)"></i>diminuito</span><span><i style="background:var(--ink)"></i>la strada del brano</span><span><i style="background:var(--red)"></i>dove siamo</span></div>
+  <p>Più la linea è spessa, più la strada è probabile. Le percentuali contano che cosa succede dopo gli stessi accordi (fino a tre) negli altri standard dello stesso modo, maggiore o minore. Il brano che stai guardando è escluso dal conto. Se con tre accordi gli esempi sono meno di 30, ne guardo due, poi uno.</p>
+  <p>Tutto è scritto nel do mobile: i brani maggiori in Do maggiore, i minori in La minore. Gli accordi sono raggruppati in cinque tipi, quindi G7, G9 e G7b9 contano come lo stesso accordo. Due brani hanno accordi in comune quando toccano gli stessi gradi, nello stesso ordine e di fila. Scegli un brano dalla lista per vedere i due sentieri insieme: si uniscono dove gli accordi coincidono.</p>
+  <p>La tonalità è riconosciuta in automatico dalle cadenze che arrivano su Do maggiore e su La minore. Un brano è ambiguo (Do/La m) se ha almeno due cadenze su ciascuna e nessuna delle due pesa meno di un quarto, se comincia sull'accordo di una e l'ultima cadenza porta all'altra, oppure se le cadenze smentiscono la tonalità indicata nello spartito. Per tenere leggibile la mappa mostro solo i sentieri più probabili tra quelli sopra la soglia.</p>
+</footer>
+<div id="pop" hidden role="dialog" aria-label="Dettagli"></div>
+<script>
+var HA=new Set();
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=n=>n.toLocaleString('it-IT'),pct=p=>p>0&&p<.01?'<1%':Math.round(p*100)+'%';
+const PCS={C:0,D:2,E:4,F:5,G:7,A:9,B:11},NM=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'],SUF=['maj7','m7','7','m7b5','o7'];
+/* ---------- accordi: ogni accordo diventa un carattere (grado*5 + tipo) ---------- */
+const cls=q=>/^o/.test(q)?4:/^m7b5/.test(q)?3:/^maj/.test(q)?0:/^m/i.test(q)?1:/^(6|add|$)/.test(q)?0:2;
+const ch=x=>String.fromCharCode(200+x),un=c=>c.charCodeAt(0)-200;
+const lab=x=>{const p=x/5|0,c=x%5,full=c==0||c==2;return(p==6&&full?'Gb':p==1&&!full?'C#':p==8&&!full&&G.mode=='m'?'G#':NM[p])+SUF[c]};
+/* tonalità: conta le cadenze che arrivano davvero su Do maggiore e su La minore (l'arrivo pesa al massimo 2 battute).
+   Ambiguo se le due tonalità hanno almeno 2 cadenze e un quarto del peso ciascuna, se il brano parte da una e l'ultima cadenza porta all'altra,
+   o se le cadenze smentiscono la tonalità scritta. */
+const TON={C:['Do','Do maggiore'],A:['La m','La minore'],X:['Do/La m','ambiguo tra Do maggiore e La minore']};
+function tonal(t){const E=t.ev,n=E.length,on=e=>e.x==0?'C':e.x==46?'A':'';let c=0,a=0,nc=0,na=0,last='';
+  E.forEach((e,i)=>{const h=on(e);if(!h)return;const p=E[(i-1+n)%n],q=p.pc,k=p.x%5,w=Math.min(2,e.d/t.bpb);if(n<2)return;
+    if(h=='C'){if(k==2&&(q==7||q==1)){c+=w;nc++;last=h}}else if((k==2&&(q==4||q==10))||(k==4&&q%3==2)){a+=w;na++;last=h}});
+  const f=on(E[0]||{}),s=c+a,own=t.mode=='m'?'A':'C',win=!s||nc+na<2?own:a>c?'A':'C';
+  const x=nc&&na&&((nc>1&&na>1&&Math.min(a,c)/s>=.25)||(f&&last&&f!=last&&Math.min(a,c)/s>=.15))||win!=own;return{k:x?'X':own,nc,na}}
+let T=[],K={},MAXC=3;
+function parse(r,id){const [t,comp,mode,style,bpb,fame,sec]=r,ev=[];let bar=0,beat=0;
+  sec.forEach(([l,txt],si)=>txt.split('|').forEach((b,bi)=>{const cs=b.split(','),d=bpb/cs.length;cs.forEach(s=>{
+    const m=s.match(/^([A-G][b#]?)([^/]*)(?:\/([A-G][b#]?))?$/);
+    if(m){const pc=(PCS[m[1][0]]+(m[1][1]=='#'?1:m[1][1]=='b'?11:0))%12,x=pc*5+cls(m[2]),L=ev[ev.length-1];
+      if(L&&L.x==x)L.d+=d;else ev.push({s,x,pc,d,bar:bi+1,abs:bar+1,sec:l,si,bass:m[3]})}
+    else if(ev.length)ev[ev.length-1].d+=d});bar++}));
+  const S=ev.map(e=>ch(e.x)).join('');
+  const D=ev.map((e,i)=>i?ch(((e.pc-ev[i-1].pc+12)%12)*5+e.x%5):ch(99)).join('');
+  const o={id,t,comp,mode,style,bpb,fame,ev,S,D};o.ton=tonal(o);return o}
+const each=(S,f)=>{for(let i=0;i<S.length-1;i++)for(let L=1;L<=MAXC&&i-L+1>=0;L++)f(S.slice(i-L+1,i+1),S[i+1])};
+function index(){K={M:new Map(),m:new Map()};T.forEach(t=>{const M=K[t.mode];each(t.S,(c,n)=>{let e=M.get(c);if(!e)M.set(c,e=new Map());e.set(n,(e.get(n)||0)+1)})})}
+/* probabilità dell'accordo successivo, senza contare il brano aperto */
+let G=null,OWN=null,memo=new Map();
+function next(h){const kk=h.slice(-MAXC);if(memo.has(kk))return memo.get(kk);let out={L:0,n:0,l:[]};
+  for(let L=Math.min(MAXC,h.length);L>0;L--){const c=h.slice(-L),m=K[G.mode].get(c);if(!m)continue;const o=OWN.get(c);let n=0;const l=[];
+    m.forEach((v,k)=>{const w=v-(o&&o.get(k)||0);if(w>0){n+=w;l.push([k,w])}});
+    if(n>=30||(L==1&&n)){out={L,n,l:l.map(([k,w])=>({k,w,p:w/n})).sort((a,b)=>b.p-a.p)};break}}
+  memo.set(kk,out);return out}
+/* ---------- parti in comune (stessi gradi, tutto riportato in Do / La minore) ---------- */
+const same=(a,b)=>a.t.replace(/\W/g,'').toLowerCase()==b.t.replace(/\W/g,'').toLowerCase();
+let TF='';const okT=t=>!TF||t.ton.k==TF,mine=t=>+(t.ton.k==G.ton.k);
+
+/* tratto comune più lungo tra a[a0,a1) e b[b0,b1) */
+function run(a,b,a0=0,a1=a.length,b0=0,b1=b.length){let best={L:0},pr=new Uint16Array(b1-b0+1),cu=new Uint16Array(b1-b0+1);
+  for(let i=a0;i<a1;i++){for(let j=b0;j<b1;j++){const v=a[i]==b[j]?pr[j-b0]+1:0;cu[j-b0+1]=v;if(v>best.L)best={L:v,i:i-v+1,j:j-v+1}}[pr,cu]=[cu,pr];cu.fill(0)}return best}
+let COM=[];
+function common(){COM=T.filter(t=>t!=G&&!same(t,G)).map(t=>({t,...run(G.S,t.S)})).filter(c=>c.L>2).sort((a,b)=>b.L-a.L||mine(b.t)-mine(a.t)||b.t.fame-a.t.fame||a.t.t.localeCompare(b.t.t))}
+function list(){const mn=+$('mn').value,al=COM.filter(c=>c.L>=mn),l=al.filter(c=>okT(c.t)),MAX=60;let h='',g=0;$('tn').innerHTML=tones(al.map(c=>[c.t]));
+  l.slice(0,MAX).forEach(c=>{if(c.L!=g){g=c.L;h+=`<h4>${g} accordi in comune</h4>`}h+=`<button data-c="${COM.indexOf(c)}" aria-pressed="${!!CMP&&CMP.t==c.t}"><span>${esc(c.t.t)}${HA.has(c.t.t)?' <small title="Anche in Harmony Atlas: clicca e poi «Vai al brano»" style="color:#2e7d5b">●</small>':''} <small>da ${where(G,c.i)}</small></span><span class="tk t${c.t.ton.k}">${TON[c.t.ton.k][0]}</span></button>`});
+  if(l.length>MAX)h+=`<p>e altri ${fmt(l.length-MAX)} brani</p>`;$('ls').innerHTML=h||'<p>Nessun brano. Prova con meno accordi o un’altra tonalità.</p>'}
+/* ---------- albero ---------- */
+let SIDE={},k=0,hidden=false,over=false,NODES=[];
+const real=i=>G.ev[i].x;
+function grow(k0,depth,thr,cap,see){ /* i sentieri più probabili per primi */
+  const root={i:k0,key:G.S.slice(0,k0+1),real:true,p:1,cum:1,kids:[]},Q=[root];let n=1;
+  const exp=nd=>{if(nd.done)return;nd.done=true;if(nd.i-k0>=depth)return;const R=next(nd.key),rc=nd.real&&see&&nd.i+1<G.ev.length?G.S[nd.i+1]:null;nd.R=R;
+    R.l.forEach((o,r)=>{const isR=o.k==rc;if(!isR&&(o.p<thr||nd.cum*o.p<.004))return;const c={i:nd.i+1,key:nd.key+o.k,p:o.p,rank:r+1,cum:nd.cum*o.p,real:isR,kids:[],up:nd};if(isR){c.cum=Math.max(c.cum,nd.cum*.5);nd.kids.push(c);Q.push(c)}else Q.push(c)});
+    if(rc&&!R.l.some(o=>o.k==rc)){const c={i:nd.i+1,key:nd.key+rc,p:0,rank:0,cum:nd.cum*.5,real:true,kids:[],up:nd};nd.kids.push(c);Q.push(c)}};
+  while(Q.length){let b=0;for(let j=1;j<Q.length;j++)if(Q[j].cum>Q[b].cum)b=j;const nd=Q.splice(b,1)[0];
+    if(!nd.real){if(n>=cap)continue;n++;nd.up.kids.push(nd)}exp(nd)}
+  return root}
+/* la strada del brano resta diritta al centro; le altre si dispongono sopra e sotto senza incrociarsi */
+function layout(cap){const see=!hidden,D=over?2:+$('dep').value,thr=+$('thr').value,N=G.ev.length;
+  const last=over?N-1:k,spine=[];
+  const live=grow(last,over?0:D,thr,cap,see);
+  for(let i=0;i<last;i++){const r=grow(i,over?3:2,Math.max(thr,.05),over?9:5,true);spine.push(r)}
+  spine.push(live);spine.forEach(n=>{if(!n.i)return;const l=next(n.key.slice(0,-1)).l,q=l.findIndex(o=>o.k==n.key[n.i]);n.p=q<0?0:l[q].p;n.rank=q+1});spine.pop();
+  let s=live;while(s){spine.push(s);s=s.kids.find(c=>c.real)||(hidden&&s.kids.slice().sort((a,b)=>b.p-a.p)[0])||null}
+  const out=[],up=[],dn=[],GAP=over?.35:.9;
+  const leaves=n=>n.h=n.kids.length?n.kids.reduce((a,c)=>a+leaves(c),0):1;
+  const deep=n=>n.kids.length?Math.max(...n.kids.map(deep)):n.i;
+  const put=(n,y0,sg)=>{const kids=n.kids.slice().sort((a,b)=>b.p-a.p);let y=y0;kids.forEach(c=>{put(c,y,sg);y+=c.h});n.y=kids.length?(kids[0].y+kids[kids.length-1].y)/2:sg*(y0+.5);out.push(n)};
+  for(let j=spine.length-1;j>=0;j--){const n=spine[j];n.y=0;n.spine=true;if(j&&spine[j-1].i==n.i-1)n.from=spine[j-1];out.push(n);n.past=n.i<last;
+    n.kids.filter(c=>c!==spine[j+1]&&!(c.real)).sort((a,b)=>b.p-a.p).forEach(c=>{leaves(c);const e=deep(c),mx=A=>{let m=0;for(let q=c.i;q<=e;q++)m=Math.max(m,A[q]||0);return m};
+      const u=mx(up),d=mx(dn),sg=SIDE[c.key]||(SIDE[c.key]=u<=d?-1:1),A=sg<0?up:dn,o=sg<0?u:d;put(c,o+GAP*(o==0),sg);for(let q=c.i;q<=e;q++)A[q]=o+GAP*(o==0)+c.h;
+      const mark=z=>{z.past=n.past;z.base=n;z.kids.forEach(mark)};mark(c);c.from=n})}
+  out.forEach(n=>n.kids.forEach(c=>{if(!c.from)c.from=n}));
+  const U=Math.max(1,...up.filter(x=>x)),Dn=Math.max(1,...dn.filter(x=>x));return{out,U,Dn}}
+const wide=()=>$('map').clientWidth;
+let GEO={};
+function draw(){const N=G.ev.length,H=innerWidth<640?430:Math.max(440,Math.min(660,innerHeight-190)),rm=over?5:21;
+  let cap=over?0:(innerWidth<640?34:70),L;do{L=layout(cap);cap-=6}while(!over&&cap>4&&(L.U+L.Dn+1)*rm>H-34);
+  const RH=Math.min(over?24:34,(H-54)/(L.U+L.Dn)),CW=over?Math.max(13,(wide()-48)/(N+1)):innerWidth<640?134:152,X0=over?24:58;
+  const W=over?X0*2+CW*N:X0*2+CW*(N-1+(+$('dep').value)),cy=17+(H-34)*(L.U/(L.U+L.Dn));GEO={CW,X0,W,cy,H};
+  NODES=L.out;const sv=$('tree'),old={};sv.querySelectorAll('[data-k]').forEach(e=>old[e.dataset.k]=e);
+  sv.setAttribute('width',W);sv.setAttribute('height',H);const see=new Set(),NS='http://www.w3.org/2000/svg';
+  const ea=sv.querySelector('#ea')||sv.appendChild(Object.assign(document.createElementNS(NS,'g'),{id:'ea'})),na=sv.querySelector('#na')||sv.appendChild(Object.assign(document.createElementNS(NS,'g'),{id:'na'}));
+  const get=(id,tag,par)=>{see.add(id);let e=old[id];if(!e){e=document.createElementNS(NS,tag);e.dataset.k=id;e.setAttribute('class','new');par.appendChild(e)}return e};
+  const byK=new Map();NODES.forEach(n=>{n.X=X0+n.i*CW;n.Y=cy+n.y*RH;byK.set(n.key,n)});
+  NODES.forEach(n=>{const x=un(n.key[n.i]),c=x%5,R=n.real&&n.spine,cur=R&&n.i==k&&!over,op=n.real?1:n.past?(over?.75:.62):Math.min(1,.74+n.cum*1.5);
+    if(n.from){const f=n.from,hw=over?0:f.real?33:50,hv=over?0:n.real?33:50,x1=f.X+hw,x2=n.X-hv,mx=(x1+x2)/2,p=get('e'+n.key,'path',ea);
+      const d=`M${x1} ${f.Y.toFixed(1)}C${mx} ${f.Y.toFixed(1)} ${mx} ${n.Y.toFixed(1)} ${x2} ${n.Y.toFixed(1)}`;p.setAttribute('d',d);p.style.d=`path("${d}")`;
+      p.style.stroke=n.real?'var(--ink)':`var(--l${c})`;p.style.strokeWidth=n.real?(over?3:5):over?.4+3*n.p**1.2:.4+9*n.cum**.75*n.p**.2;p.style.opacity=op}
+    const g=get('n'+n.key,'g',na);n.g=g;g.classList.add('n');g.style.transform=`translate(${n.X}px,${n.Y.toFixed(1)}px)`;g.style.opacity=op;g._n=n;
+    const name=n.real?G.ev[n.i].s:lab(x);g.setAttribute('tabindex',over?-1:0);g.setAttribute('role','button');g.setAttribute('aria-label',name+(n.i?', '+pct(n.p):''));
+    const h=over?0:Math.min(RH-3,26);
+    g.innerHTML=over?`<circle r="${n.real?Math.min(6,CW*.4):Math.min(3.4,CW*.26)}" fill="${n.real?`var(--l${c})`:`var(--l${c})`}" ${n.real?'stroke="var(--ink)" stroke-width="1.5"':''}/><rect x="${-CW/2}" y="-8" width="${CW}" height="16" fill="transparent"/>`
+     :R?`<rect x="-33" y="-18" width="66" height="36" rx="9" fill="${cur?'var(--red)':`var(--c${c})`}" stroke="${cur?'var(--red)':'var(--ink)'}" stroke-width="2"/><text text-anchor="middle" y="6" font-weight="700" font-size="${name.length>7?12:name.length>5?14:17}" fill="${cur?'light-dark(#fff,#1c0a08)':`var(--t${c})`}">${esc(name)}</text>`+(n.i?`<text text-anchor="end" x="-38" y="-7" style="font-family:Inter,sans-serif" font-size="13" font-weight="${n.p<.05?700:500}" fill="var(--ink)">${n.p?pct(n.p):'mai'}</text>`:'')
+     :`<rect x="-50" y="${-h/2}" width="100" height="${h}" rx="7" fill="var(--c${c})" stroke="var(--bg)"/><text x="-43" y="5" font-weight="600" font-size="15" fill="var(--t${c})">${esc(name)}</text><text x="44" y="4.5" text-anchor="end" style="font-family:Inter,sans-serif" font-size="12" fill="var(--t${c})">${pct(n.p)}</text>`});
+  for(const id in old)if(!see.has(id))old[id].remove();
+  sv.classList.remove('hl');drawLanes(N);
+  $('pos').textContent=over?`${N} accordi`:`Accordo ${k+1} di ${N} · battuta ${G.ev[k].abs}`;
+  $('prev').disabled=!over&&k==0;$('next').disabled=!over&&k==N-1;if(!CMP)mini()}
+function drawLanes(N){const {CW,X0,W}=GEO,D=+$('dep').value,mx=over?N-1:hidden?k:Math.min(N-1,k+D);let h='',lastSi=-1;
+  for(let i=0;i<=mx;i++){const e=G.ev[i];if(e.si!=lastSi){lastSi=e.si;h+=`<text x="${X0+i*CW-(over?6:33)}" y="15" style="font-weight:700;fill:var(--ink)">${esc(e.sec||(i?'':'Inizio'))}</text>`}else if(!over)h+=`<text x="${X0+i*CW}" y="15" text-anchor="middle">batt. ${e.abs}</text>`}
+  const s=$('lanes');s.setAttribute('width',W);s.setAttribute('height',28);s.innerHTML=h}
+function centre(smooth=true){const m=$('map');if(over){m.scrollLeft=0;return}m.scrollTo({left:Math.max(0,GEO.X0+k*GEO.CW-m.clientWidth*(innerWidth<640?.18:.26)),behavior:smooth&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'auto'})}
+function go(i,smooth){k=Math.max(0,Math.min(G.ev.length-1,i));if(over)setOver(false);closePop();draw();centre(smooth)}
+function setOver(v){if(v!=over)SIDE={};over=v;$('all').setAttribute('aria-pressed',v);$('all').textContent=v?'Torna ai sentieri':'Tutto il brano';$('tree').querySelectorAll('[data-k]').forEach(e=>e.remove())}
+/* ---------- miniatura: tutto il brano (o i due brani del confronto) e il riquadro di ciò che si vede ---------- */
+let MI=null;
+function mini(){const v=$('mini');if(over){v.style.display='none';MI=null;return}v.style.display='';const w=v.clientWidth,h=v.clientHeight,pad=22,key=[G.id,w,h,CMP?CMP.t.id+'/'+$('mn').value+'/'+CMP.an.i:'',$('thr').value,hidden&&!CMP?k:''].join();
+  if(!MI||MI.key!=key){const cols=CMP?CMP.cols:G.ev.length,st=(w-2*pad)/Math.max(1,cols-1),X=c=>pad+c*st;let b='';MI={key,X,st,cols,pad,w,h};
+    const sec=(E,x,y,to=1e9)=>{let l=-1,px=-99;return E.map((e,i)=>{if(e.si==l||i>to)return'';l=e.si;const q=X(x(i));if(!e.sec||q-px<16)return'';px=q;return`<text x="${q}" y="${y}" text-anchor="middle">${esc(e.sec)}</text>`}).join('')};
+    const cur=(x1,y1,x2,y2)=>{const m=(x1+x2)/2;return`M${x1.toFixed(1)} ${y1.toFixed(1)}C${m.toFixed(1)} ${y1.toFixed(1)} ${m.toFixed(1)} ${y2.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`};
+    if(CMP){const {xa,xb,sh,R}=CMP,inv=[];sh.forEach((j,i)=>inv[j]=i);const ya=27,yc=h/2,yb=h-27,rr=Math.min(3.2,Math.max(1.6,st*.3));
+      b+=R.map(q=>`<rect x="${X(xa[q.i])-5}" y="${yc-9}" width="${(q.L-1)*st+10}" height="18" rx="6" fill="var(--chip)" stroke="var(--line)"/>`).join('');
+      const ln=(x,s,y,col,o)=>`<path fill="none" stroke="${col}" stroke-width="2.5" d="${x.map((c,i)=>i?cur(X(x[i-1]),s[i-1]!=null?yc+o:y,X(c),s[i]!=null?yc+o:y):'').join('')}"/>`+x.map((c,i)=>`<circle cx="${X(c)}" cy="${s[i]!=null?yc+o:y}" r="${rr}" fill="${col}"/>`).join('');
+      b+=ln(xa,sh,ya,'var(--ink)',-2)+ln(xb,inv,yb,'var(--l3)',2)+sec(G.ev,i=>xa[i],13)+sec(CMP.t.ev,i=>xb[i],h-5);
+      MI.at=(q,i)=>[X((q=='a'?xa:xb)[i]),(q=='a'?sh:inv)[i]!=null?yc:q=='a'?ya:yb]}
+    else{const keep=SIDE,hd=hidden;SIDE={};over=true;hidden=false;const L=layout(0);over=false;hidden=hd;SIDE=keep;const top=17,RH=Math.min(8,(h-top-7)/(L.U+L.Dn)),cy=top+(h-top-7)*(L.U/(L.U+L.Dn)),Y=n=>cy+n.y*RH,vis=n=>n.i<=(hidden?k:1e9)&&n.i<cols;
+      if(hidden)b+=`<path d="M${X(k)} ${cy}H${X(cols-1)}" stroke="var(--line)" stroke-width="2"/>`;
+      L.out.filter(n=>n.from&&vis(n)).sort((a,c)=>a.real-c.real).forEach(n=>{const x=un(n.key[n.i])%5;b+=`<path fill="none" d="${cur(X(n.i-1),Y(n.from),X(n.i),Y(n))}" stroke="${n.real?'var(--ink)':`var(--l${x})`}" stroke-width="${n.real?2:.4+1.4*n.p}" opacity="${n.real?1:.8}"/>`});
+      L.out.filter(n=>n.real&&vis(n)).forEach(n=>b+=`<circle cx="${X(n.i)}" cy="${cy}" r="${Math.min(3.4,Math.max(1.6,st*.32))}" fill="var(--l${un(n.key[n.i])%5})" stroke="var(--ink)"/>`);
+      b+=sec(G.ev,i=>i,12,hidden?k:1e9);MI.at=(q,i)=>[X(i),cy]}
+    v.innerHTML=b+'<rect class="vw" y="1.5" rx="7"/><circle class="no" r="5"/>';v.setAttribute('viewBox',`0 0 ${w} ${h}`)}
+  view()}
+/* riquadro e punto rosso */
+function view(){if(!MI)return;const v=$('mini'),m=$('map'),r=v.querySelector('.vw'),o=v.querySelector('.no'),cw=CMP?CWC():GEO.CW,x0=CMP?60:GEO.X0,A=(m.scrollLeft-x0)/cw,B=(m.scrollLeft+m.clientWidth-x0)/cw,mx=CMP?MI.cols-1:Math.min(MI.cols-1,hidden?k:k+(+$('dep').value));
+  const a=Math.max(2,MI.X(Math.max(-.5,A))),b=Math.min(MI.w-2,MI.X(Math.min(mx+.5,B)));r.setAttribute('x',a);r.setAttribute('width',Math.max(14,b-a));r.setAttribute('height',MI.h-3);
+  const q=CMP?(CMP.at!=null?MI.at(CMP.on,CMP.at):null):MI.at('a',k);o.style.display=q?'':'none';if(q){o.setAttribute('cx',q[0]);o.setAttribute('cy',q[1])}
+  v.setAttribute('aria-valuemax',MI.cols);v.setAttribute('aria-valuenow',CMP?Math.round(Math.max(0,A))+1:k+1);v.setAttribute('aria-valuetext',CMP?`${G.t} e ${CMP.t.t}`:`accordo ${k+1} di ${MI.cols}`)}
+/* nei Sentieri si sposta l'accordo dove siamo; nel confronto scorre la mappa */
+let drag=null;
+function nav(e){const x=e.clientX-$('mini').getBoundingClientRect().left;if(CMP){$('map').scrollLeft=60+(x-drag.dx-MI.pad)/MI.st*CWC()-$('map').clientWidth/2;return}
+  const i=Math.max(0,Math.min(G.ev.length-1,Math.round((x-MI.pad)/MI.st)));if(i!=k){go(i,false)}}
+$('mini').addEventListener('pointerdown',e=>{if(!MI||e.button)return;stop();closePop();const r=$('mini').querySelector('.vw'),x=e.clientX-$('mini').getBoundingClientRect().left,c=+r.getAttribute('x')+r.getAttribute('width')/2;drag={dx:CMP&&Math.abs(x-c)<r.getAttribute('width')/2?x-c:0};$('mini').setPointerCapture(e.pointerId);$('mini').classList.add('dr');nav(e)});
+$('mini').addEventListener('pointermove',e=>{if(drag)nav(e)});
+for(const t of ['pointerup','pointercancel'])$('mini').addEventListener(t,()=>{drag=null;$('mini').classList.remove('dr')});
+$('mini').addEventListener('keydown',e=>{if(CMP&&/Arrow(Left|Right)/.test(e.key)){e.preventDefault();e.stopPropagation();$('map').scrollLeft+=(e.key=='ArrowLeft'?-3:3)*CWC()}});
+/* ---------- pop-up ---------- */
+const P=$('pop');let pin=false,jump=[];
+const where=(t,i)=>{const e=t.ev[i];return`b. ${e.bar}${e.sec?' di '+e.sec:''}`};
+const name=n=>n.real?G.ev[n.i].s:lab(un(n.key[n.i]));
+const trail=n=>{const a=[];let z=n;while(z){a.unshift(z);if(z.real)break;z=z.from||z.up}if(a.length==1&&n.from)a.unshift(n.from);return a};
+const li=l=>'<ul>'+l.map(([t,i,m])=>`<li><button data-j="${jump.push([t,i,m])-1}" title="Confronta i due brani">${esc(t.t)} <small>${where(t,i)}</small> <span class="tk t${t.ton.k}" title="${TON[t.ton.k][1]}">${TON[t.ton.k][0]}</span></button></li>`).join('')+'</ul>';
+const chip=(x,s)=>`<b style="background:var(--c${x%5});color:var(--t${x%5})">${esc(s)}</b>`;
+/* quanti accordi di fila, fino a questo, ha in comune ogni brano con la strada percorsa */
+function shared(key){const o=[];for(const t of T){if(t==G||same(t,G))continue;let m=1,p=-1;while(m<key.length){const q=t.S.indexOf(key.slice(-m-1));if(q<0)break;p=q;m++}if(m>1)o.push([t,p,m])}
+  return o.sort((a,b)=>b[2]-a[2]||mine(b[0])-mine(a[0])||b[0].fame-a[0].fame||a[0].t.localeCompare(b[0].t))}
+const tones=l=>{const n={C:0,A:0,X:0};l.forEach(x=>n[x[0].ton.k]++);return`<div class="tf">${Object.keys(n).map(k=>`<button class="t${k}${TF&&TF!=k?' off':''}" data-t="${k}" aria-pressed="${TF==k}" title="${TON[k][1]}">${TON[k][0]} ${n[k]}</button>`).join('')}</div>`};
+const groups=l=>{const g=new Map();l.forEach(x=>{if(!g.has(x[2]))g.set(x[2],[]);g.get(x[2]).push(x)});return[...g].map(([m,a],q)=>`<h4>${q?'':'Ad es. · '}${m} accordi in comune</h4>`+li(a)).join('')};
+let more=false;
+function songs(key){const every=shared(key);if(!every.length)return'';const mn=+$('mn').value,cnt=every.filter(x=>x[2]>=mn),all=every.filter(x=>okT(x[0])),hi=all.filter(x=>x[2]>=mn),lo=all.filter(x=>x[2]<mn);let h=(cnt.length?`<p>${cnt.length==1?'1 brano':fmt(cnt.length)+' brani'} con ${mn} o più accordi in comune</p>`:'')+tones(cnt.length?cnt:every);
+  if(hi.length)h+=groups(hi.slice(0,more?8:pin?4:3));else h=`<p>Nessun brano${TF?' in questa tonalità':''} con almeno ${mn} accordi in comune.</p>`+tones(cnt.length?cnt:every);
+  if(lo.length&&(more||!hi.length)){const pick=[];for(let m=mn-1;m>1;m--){pick.push(...lo.filter(x=>x[2]==m).slice(0,more?5:3));if(!more&&pick.length)break}h+=groups(pick)}
+  const rest=[...new Set(lo.map(x=>x[2]))].sort((a,b)=>b-a);
+  if(!more&&rest.length&&(hi.length||rest.length>1))h+=`<div class="act row"><button data-a="more">Mostra anche con ${hi.length?rest.join(' e ').replace(/ e (?=.* e )/g,', '):rest.slice(1).join(' e ')} accordi</button></div>`;return h}
+function nodeHtml(n){const x=un(n.key[n.i]);if(!n.i)return`<h3>${chip(x,name(n))}</h3><p class="gd">${grade(x,name(n),G)}</p><p>Il primo accordo</p>`+acts(n);
+  const b=n.key.slice(0,-1),R=next(b),from=Math.max(0,b.length-Math.max(1,R.L));let z=n.from,ctx=[];for(let i=n.i-1;i>=from;i--){ctx.unshift(z&&z.i==i?name(z):G.ev[i].s);if(z)z=z.from}
+  let h=`<h3><span>${ctx.map(esc).join(' ')}</span>${chip(x,name(n))}</h3><p class="gd">${grade(x,name(n),G)}</p><p>${n.p?`Dopo questi accordi arriva nel <strong>${pct(n.p)}</strong> dei casi`:'Mai dopo questi accordi negli altri brani'}</p>`;
+  if(n.real&&n.rank!=1&&R.l[0])h+=`<p>Più probabile: ${esc(lab(un(R.l[0].k)))} (${pct(R.l[0].p)})</p>`;
+  return h+songs(n.key)+acts(n)}
+const acts=n=>`<div class="act row">${n.real?'<button data-a="here">▶ Da qui</button><button data-a="go">Apri i sentieri</button>':'<button data-a="path">▶ Ascolta la strada</button>'}</div>`;
+/* grado dell'accordo: in Do maggiore o in La minore; se il brano è ambiguo e l'accordo sta in tutte e due, li dico entrambi */
+const RN=['I','bII','II','bIII','III','IV','#IV','V','bVI','VI','bVII','VII'],SEC={C:{9:'II',11:'III',0:'IV',2:'V',4:'VI'},A:{9:'IV',11:'V',7:'bIII',0:'bVI',2:'bVII'}};
+function deg(x,sym,K){const p=x/5|0,q=(sym.match(/^[A-G][b#]?([^/]*)/)||[])[1]||'',t=SEC[K][p];return(x%5==2&&t?'V'+q+'/'+t:RN[(p-(K=='A'?9:0)+12)%12]+q)+' di '+TON[K][1]}
+function grade(x,sym,t){const own=t.mode=='m'?'A':'C';let K=[own];if(t.ton.k=='X'){if([11,21,25,46].includes(x))K=own=='A'?['A','C']:['C','A'];else if([0,37].includes(x))K=['C'];else if([58,22,44,33].includes(x))K=['A']}return esc(sym.replace(/\/.*/,''))+' = '+K.map(k=>deg(x,sym,k)).join(', '+(K.length>1?'oppure ':''))}
+/* lucchetto aperto: la scheda segue il mouse; chiuso: resta ferma */
+const lock=c=>`<button class="x" aria-label="${c?'Sblocca e chiudi la scheda':'Clicca sull’accordo per bloccare la scheda'}" title="${c?'Sblocca e chiudi':''}"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="8" width="12" height="8" rx="2" fill="${c?'currentColor':'none'}"/><path d="${c?'M6 8V5.5a3 3 0 0 1 6 0V8':'M6 8V5a3 3 0 0 1 5.8-1'}"/></svg></button>`;
+/* cerca il posto più vicino che non copra la strada evidenziata */
+function place(el){const w=P.offsetWidth,h=P.offsetHeight,m=$('map').getBoundingClientRect(),B=[],r=el.getBoundingClientRect();
+  document.querySelectorAll('#tree g.on').forEach(e=>B.push((e.querySelector('rect')||e).getBoundingClientRect()));B.push(r);
+  document.querySelectorAll('#tree path.on').forEach(e=>{const l=e.getTotalLength(),o=$('tree').getBoundingClientRect();for(let i=0;i<=8;i++){const q=e.getPointAtLength(l*i/8),x=o.left+q.x,y=o.top+q.y;B.push({left:x-9,right:x+9,top:y-9,bottom:y+9})}});
+  const V=B.filter(b=>b.right>0&&b.left<innerWidth&&b.bottom>0&&b.top<innerHeight),cx=(Math.max(0,r.left)+Math.min(innerWidth,r.right))/2,cy=(r.top+r.bottom)/2;let best=null;
+  const xs=[r.right+10,r.left-w-10,cx-w/2],ys=[r.bottom+8,r.top-h-8,cy-h/2];for(let x=8;x<=innerWidth-w-8;x+=16)xs.push(x);for(let y=8;y<=innerHeight-h-8;y+=16)ys.push(y);
+  for(const x of xs){if(x<8||x>innerWidth-w-8)continue;for(const y of ys){if(y<8||y>innerHeight-h-8)continue;let a=0;for(const b of V)a+=Math.max(0,Math.min(x+w+6,b.right)-Math.max(x-6,b.left))*Math.max(0,Math.min(y+h+6,b.bottom)-Math.max(y-6,b.top));
+    const dx=Math.max(0,x-r.right,r.left-x-w),dy=Math.max(0,y-r.bottom,r.top-y-h),c=a*100+Math.hypot(dx,dy)+.02*Math.hypot(x+w/2-cx,y+h/2-cy);if(!best||c<best.c)best={c,x,y,a}}}
+  if(best&&best.a>0&&!P.classList.contains('short')){P.classList.add('short');return place(el)}
+  if(best){P.style.left=best.x+'px';P.style.top=best.y+'px'}}
+let target=null;
+let anchor=null;
+function show(o,el,fix,keep){if(!keep)more=false;target=o;anchor=el;pin=fix;jump=[];P.className=fix?'pin':'';P.innerHTML=lock(fix)+nodeHtml(o);P.hidden=false;P.scrollTop=0;light(o);place(el)}
+function light(o){const sv=$('tree');sv.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));if(!o){sv.classList.remove('hl');return}
+  sv.classList.add('hl');const on=q=>sv.querySelectorAll(`[data-k]`).forEach(e=>{if(q(e.dataset.k))e.classList.add('on')});
+  {const S=new Set();for(let i=0;i<=o.i;i++){const kk=o.key.slice(0,i+1);S.add('n'+kk);S.add('e'+kk)}on(q=>S.has(q))}}
+function closePop(){P.hidden=true;pin=false;target=null;light(null)}
+const pick=e=>{const a=e.target.closest&&e.target.closest('g.n'),_=0;return a?[a._n,a]:null};
+$('map').addEventListener('pointerover',e=>{if(e.pointerType=='touch'||pin||PLAY)return;const r=pick(e);if(r)show(r[0],r[1],false);else closePop()});
+$('map').addEventListener('pointerleave',()=>{if(!pin&&!PLAY)closePop()});
+$('map').addEventListener('click',e=>{const r=pick(e);if(r){if(PLAY)stop();show(r[0],r[1],true)}else closePop()});
+$('map').addEventListener('scroll',()=>{stickC();view();if(!P.hidden&&!pin)closePop()},{passive:true});
+P.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=target;if(b.className=='x'){closePop();return}if(b.dataset.t){setTF(TF==b.dataset.t?'':b.dataset.t);show(o,o.g,true);return}if(b.dataset.a=='more'){more=true;show(o,anchor,true,true);const z=[...P.querySelectorAll('h4')].find(h=>parseInt(h.textContent.replace(/\D+/,''))<+$('mn').value);if(z)P.scrollTop=z.offsetTop-60;return}
+  if(b.dataset.j){const [t,j,m]=jump[+b.dataset.j],i=o.i-m+1;let L=0;while(i+L<G.ev.length&&j+L<t.ev.length&&G.S[i+L]==t.S[j+L])L++;compare(t,L>1?{i,j,L}:null);return}
+  const a=b.dataset.a;if(a=='go')go(o.i);if(a=='here'){go(o.i);play()}if(a=='path')phrase(trail(o).map(z=>z.real?G.ev[z.i].s:lab(un(z.key[z.i]))));});
+/* ---------- suono ---------- */
+let AC=null,OUT=null,live=[],PLAY=null,prevV=null;
+function audio(){if(!AC){AC=new(window.AudioContext||webkitAudioContext)();OUT=AC.createDynamicsCompressor();OUT.connect(AC.destination)}if(AC.state=='suspended')AC.resume();return AC}
+function voicing(s){const m=s.match(/^([A-G][b#]?)([^/]*)(?:\/([A-G][b#]?))?/),pc=n=>(PCS[n[0]]+(n[1]=='#'?1:n[1]=='b'?11:0))%12,r=pc(m[1]),q=m[2],c=cls(q);
+  let iv=[[4,7,11],[3,7,10],[4,7,10],[3,6,10],[3,6,9]][c].slice();if(/^(m?6|6)/.test(q)||q==''||q=='69')iv=[c==1?3:4,7,q==''?12:9];if(q=='m')iv=[3,7,12];if(/mMaj/.test(q))iv=[3,7,11];if(/sus/.test(q))iv[0]=5;if(/^aug|#5|b13/.test(q)&&c==2)iv[1]=8;if(/b5|#11/.test(q)&&c==2)iv[1]=6;if(/b9/.test(q)&&c==2)iv.push(13);else if(/^9|^13|m9|maj9/.test(q))iv.push(14);
+  const b=m[3]?pc(m[3]):r,base=36+((b-4+12)%12)+4;let best=null;
+  for(let st=0;st<iv.length;st++){const v=[];let lo=54;for(let j=0;j<iv.length;j++){const p=(r+iv[(st+j)%iv.length])%12;let n=lo+((p-lo)%12+12)%12;v.push(n);lo=n+1}const t=prevV||[60],cost=v.reduce((a,n)=>a+Math.min(...t.map(z=>Math.abs(z-n))),0)+Math.max(0,v[v.length-1]-74)*2;if(!best||cost<best.c)best={c:cost,v}}
+  prevV=best.v;return[base,...best.v]}
+/* coda graduale: occupa metà della durata (al massimo 1,2 secondi) e arriva a zero quando comincia l'accordo dopo */
+const TAIL=Float32Array.from({length:64},(_,i)=>Math.cos(i/63*Math.PI/2)**2);let pb=null;
+function strike(s,t,d,bus){const a=audio();if(!bus){if(!pb){pb=a.createGain();pb.connect(OUT)}bus=pb}const rel=Math.min(1.2,d*.5),tail=a.createGain();tail.gain.setValueCurveAtTime(TAIL,t+d-rel,rel-.005);tail.connect(bus);voicing(s).forEach((m,i)=>{const f=440*2**((m-69)/12),g=a.createGain(),A=i?.09:.2;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(A,t+.012);g.gain.exponentialRampToValueAtTime(A*.4,t+d);g.connect(tail);
+  [[1,1],[2,.28],[3,.1]].forEach(([h,v])=>{const o=a.createOscillator(),e=a.createGain();o.type=i?'sine':'triangle';o.frequency.value=f*h;e.gain.value=v;o.connect(e);e.connect(g);o.start(t);o.stop(t+d);live.push(o)})})}
+function hush(){busy=0;clearTimeout(ht);if(AC)fade();if(pb){pb.gain.setTargetAtTime(0,AC.currentTime,.03);pb=null}live.forEach(o=>{try{o.stop(AC.currentTime+.25)}catch(e){}});live=[]}
+function stop(){if(PLAY)clearTimeout(PLAY);PLAY=null;hush();$('play').textContent='▶ Suona';$('cb').querySelectorAll('[data-pl]').forEach(b=>b.textContent='▶');$('cb').querySelectorAll('[data-x=both]').forEach(b=>b.textContent=BOTH);$('cb').querySelectorAll('.pl').forEach(b=>b.classList.remove('pl'))}
+const BOTH='▶ Solo la parte in comune';
+/* suono al passaggio del mouse: un accordo alla volta, il precedente sfuma */
+let HOV=true,hEnd=0,hb=null,ht=0,hk=null,busy=0;try{HOV=localStorage.getItem('ga-sent-suono')!='0'}catch(e){}
+const awake=()=>AC&&AC.state=='running';
+function fade(){if(hb){hb.gain.cancelScheduledValues(AC.currentTime);hb.gain.setTargetAtTime(0,AC.currentTime,.03);hb=null}}
+function ring(s){if(PLAY)return;const a=audio();if(a.currentTime<busy)return;const w=hb&&a.currentTime<hEnd?.1:.02;fade();hEnd=a.currentTime+w+1.8;hb=a.createGain();hb.connect(OUT);prevV=null;strike(s,a.currentTime+w,1.8,hb)}
+function sndUi(){$('snd').setAttribute('aria-pressed',HOV);$('snd').textContent='Suono al passaggio: '+(HOV?'sì':'no');$('unl').hidden=!HOV||!!awake()||!matchMedia('(hover:hover)').matches}
+$('map').addEventListener('pointerover',e=>{if(e.pointerType=='touch')return;const g=e.target.closest('g.n'),n=g&&g._n;if(!n){clearTimeout(ht);hk=null;return}if(n.key==hk)return;hk=n.key;clearTimeout(ht);if(HOV&&awake()&&!PLAY)ht=setTimeout(()=>ring(name(n)),70)});
+$('map').addEventListener('pointerleave',()=>{clearTimeout(ht);hk=null});
+$('map').addEventListener('click',e=>{const g=e.target.closest('g.n');if(g)one(name(g._n))});
+/* un clic suona sempre e soltanto quell'accordo */
+function one(s){stop();ring(s)}
+addEventListener('pointerdown',()=>{if(awake())return;audio().resume().then(sndUi)});addEventListener('keydown',()=>{if(!awake())audio().resume().then(sndUi)});
+$('snd').onclick=()=>{HOV=!HOV;if(!HOV&&AC)fade();try{localStorage.setItem('ga-sent-suono',HOV?'1':'0')}catch(e){}sndUi()};sndUi();
+const spb=()=>60/+$('bpm').value;
+function play(){stop();prevV=null;$('play').textContent='❚❚ Pausa';if(k>=G.ev.length-1)go(0);
+  const step=()=>{live=[];const d=G.ev[k].d*spb();strike(G.ev[k].s,audio().currentTime+.03,d);PLAY=setTimeout(()=>{if(k>=G.ev.length-1){stop();return}go(k+1);step()},d*1000)};if(over)go(k);step()}
+function phrase(l){stop();prevV=null;const t=audio().currentTime+.12,d=2*spb();busy=t+l.length*d;l.forEach((s,i)=>strike(s,t+i*d,i==l.length-1?d*1.3:d))}
+/* ---------- confronto: due sentieri che si uniscono dove gli accordi coincidono ---------- */
+let CMP=null;
+function runs(A,B,an,mn){const out=[an];const go=(a0,a1,b0,b1,d)=>{if(d>6||a1-a0<mn||b1-b0<mn)return;const q=run(A,B,a0,a1,b0,b1);if(q.L<mn)return;out.push(q);go(a0,q.i,b0,q.j,d+1);go(q.i+q.L,a1,q.j+q.L,b1,d+1)};
+  go(0,an.i,0,an.j,0);go(an.i+an.L,A.length,an.j+an.L,B.length,0);return out.sort((a,b)=>a.i-b.i)}
+function compare(t,an,keep){stop();closePop();if(over)setOver(false);an=an&&an.L?{i:an.i,j:an.j,L:an.L}:run(G.S,t.S);
+  const R=runs(G.S,t.S,an,+$('mn').value),na=G.ev.length,nb=t.ev.length,xa=[],xb=[],sh=[];let c=0,a=0,b=0;
+  R.forEach((q,z)=>{const ga=q.i-a,gb=q.j-b,m=Math.max(ga,gb);for(let i=0;i<ga;i++)xa[a+i]=z?c+(i+.5)*m/ga-.5:c+m-ga+i;for(let i=0;i<gb;i++)xb[b+i]=z?c+(i+.5)*m/gb-.5:c+m-gb+i;c+=m;
+    for(let i=0;i<q.L;i++){xa[q.i+i]=xb[q.j+i]=c+i;sh[q.i+i]=q.j+i}c+=q.L;a=q.i+q.L;b=q.j+q.L});
+  for(let i=a;i<na;i++)xa[i]=c+i-a;for(let i=b;i<nb;i++)xb[i]=c+i-b;
+  CMP={t,an,R,xa,xb,sh,cols:Math.max(c+na-a,c+nb-b)};document.body.classList.add('cmp');$('tb').hidden=true;$('cb').hidden=false;$('tree').style.display=$('lanes').style.display='none';$('cmp').removeAttribute('hidden');
+  $('cb').innerHTML=`<button data-x="back">← Tutti i sentieri</button><button class="ico" data-x="rew" aria-label="Torna all’inizio" title="Torna all’inizio">⏮</button><span class="a"><button class="ico" data-pl="a" aria-label="Suona ${esc(G.t)}">▶</button><i style="background:var(--ink)"></i><b>${esc(G.t)}</b></span><span class="b"><button class="ico" data-pl="b" aria-label="Suona ${esc(t.t)}">▶</button><i style="background:var(--l3)"></i><b>${esc(t.t)}</b></span><span class="sp"></span><button data-x="both">${BOTH}</button><button data-x="open">Apri i sentieri di ${esc(t.t)}</button>${HA.has(t.t)?`<button data-x="ha" data-t="${esc(t.t)}" style="background:#1b1e22;color:#fff;border-color:#1b1e22">Vai al brano ${esc(t.t)} ↗</button>`:''}`;
+  drawCmp();list();if(!keep){$('map').scrollLeft=Math.max(0,cx(xa[an.i])-$('map').clientWidth*.28);if($('map').getBoundingClientRect().top<0||$('map').getBoundingClientRect().top>innerHeight*.6)$('cb').scrollIntoView({block:'start'})}stickC()}
+const CWC=()=>innerWidth<640?84:98,cx=c=>60+c*CWC();
+function drawCmp(){const {t,xa,xb,sh,R,cols}=CMP,A=G.ev,B=t.ev,W=cx(cols-1)+60,H=430,ya=125,yc=215,yb=305,inv=[];sh.forEach((j,i)=>inv[j]=i);
+  const line=(x,s,y,col,off)=>x.map((c,i)=>{if(!i)return'';const x1=cx(x[i-1]),x2=cx(c),y1=s[i-1]!=null?yc+off:y,y2=s[i]!=null?yc+off:y,m=(x1+x2)/2;return`<path d="M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}" fill="none" stroke="${col}" stroke-width="6"/>`}).join('');
+  let h=R.map(q=>{const x=cx(xa[q.i])-43,w=(q.L-1)*CWC()+86;return`<rect x="${x}" y="${yc-34}" width="${w}" height="68" rx="16" fill="var(--chip)" stroke="var(--line)"/><text class="r" x="${x+w/2}" y="${yc-42}" text-anchor="middle" style="font-weight:700" fill="var(--ink)">${q.L} accordi in comune</text>`}).join('');
+  h+=line(xa,sh,ya,'var(--ink)',-4)+line(xb,inv,yb,'var(--l3)',4);
+  const node=(e,x,y,st,ia,ib)=>{const c=e.x%5,n=e.s;return`<g class="m" tabindex="0" role="button" aria-label="${esc(n)}" ${ia!=null?`data-a="${ia}"`:''} ${ib!=null?`data-b="${ib}"`:''}><rect x="${x-34}" y="${y-18}" width="68" height="36" rx="9" fill="var(--c${c})" stroke="${st}" stroke-width="2.5"/><text x="${x}" y="${y+6}" text-anchor="middle" font-weight="700" font-size="${n.length>7?12:n.length>5?14:17}" fill="var(--t${c})">${esc(n)}</text></g>`};
+  A.forEach((e,i)=>{h+=node(e,cx(xa[i]),sh[i]!=null?yc:ya,'var(--ink)',i,sh[i]);const j=sh[i];if(j!=null&&B[j].s!=e.s)h+=`<text class="r" x="${cx(xa[i])}" y="${yc+31}" text-anchor="middle" fill="light-dark(#0E5A4A,#8fdcc6)">${esc(B[j].s)}</text>`});
+  B.forEach((e,j)=>{if(inv[j]==null)h+=node(e,cx(xb[j]),yb,'var(--l3)',null,j)});
+  const rule=(E,x,y)=>{let l=-1;return E.map((e,i)=>{const n=e.si!=l;l=e.si;return`<text class="r" x="${cx(x[i])}" y="${y}" text-anchor="middle" fill="${n?'var(--ink)':'var(--mute)'}" ${n?'style="font-weight:700"':''}>${n&&e.sec?esc(e.sec)+' · ':''}b. ${e.bar}</text>`}).join('')};
+  h+=rule(A,xa,70)+rule(B,xb,370)+`<text class="nm" y="34" font-size="20" font-weight="700" fill="var(--ink)" data-x="${cx(xa[0])-34}" data-r="${cx(xa[A.length-1])+34}">${esc(G.t)}</text><text class="nm" y="406" font-size="20" font-weight="700" fill="light-dark(#0E5A4A,#8fdcc6)" data-x="${cx(xb[0])-34}" data-r="${cx(xb[B.length-1])+34}">${esc(t.t)}</text>`;
+  const v=$('cmp');v.setAttribute('width',W);v.setAttribute('height',H);v.innerHTML=h;if(CMP.at!=null)mark(CMP.on,CMP.at,!PLAY);mini()}
+/* i titoli restano visibili mentre si scorre */
+function stickC(){if(!CMP)return;const l=$('map').scrollLeft+14;$('cmp').querySelectorAll('.nm').forEach(t=>{const w=t.getComputedTextLength();t.setAttribute('x',Math.max(+t.dataset.x,Math.min(l,Math.max(+t.dataset.x,+t.dataset.r-w))))})}
+function endCmp(){if(!CMP)return;stop();CMP=null;document.body.classList.remove('cmp');$('tb').hidden=false;$('cb').hidden=true;$('tree').style.display=$('lanes').style.display='';$('cmp').setAttribute('hidden','')}
+function mark(w,i,still){$('cmp').querySelectorAll('.cur').forEach(e=>e.classList.remove('cur'));view();if(i==null)return;const e=$('cmp').querySelector(`[data-${w}="${i}"]`);if(!e)return;e.classList.add('cur');if(still)return;const m=$('map'),x=cx((w=='a'?CMP.xa:CMP.xb)[i])-m.scrollLeft;if(x>m.clientWidth*.72||x<40)m.scrollTo({left:Math.max(0,x+m.scrollLeft-m.clientWidth*.28),behavior:'smooth'})}
+function playC(w,i,to){stop();prevV=null;const E=w=='a'?G.ev:CMP.t.ev,b=$('cb').querySelector(`[data-pl=${w}]`);all=to?$('cb').querySelector('[data-x=both]'):null;(all||b).textContent=all?'❚❚ Ferma':'❚❚';(all||b).classList.add('pl');to=to||E.length;CMP.on=w;CMP.sel=null;const step=()=>{live=[];CMP.at=i;mark(w,i);const d=E[i].d*spb();strike(E[i].s,audio().currentTime+.03,d);PLAY=setTimeout(()=>{i++;if(i>=to){stop();CMP.at=null;mark();return}step()},d*1000)};step()}
+$('cb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset.x,w=b.dataset.pl;if(x=='back'){endCmp();list();draw();centre(false)}if(x=='rew'){stop();CMP.at=CMP.sel=null;mark();$('map').scrollLeft=0}if(x=='open')open(CMP.t);if(x=='both'){if(PLAY)stop();else playC('a',CMP.an.i,CMP.an.i+CMP.an.L)}
+  if(w){if(PLAY&&CMP.on==w)stop();else playC(w,CMP.sel&&CMP.sel[w]!=null?CMP.sel[w]:CMP.on==w&&CMP.at!=null?CMP.at:0)}};
+/* nel confronto il grado compare sopra l'accordo */
+function gradeC(g){$('cmp').querySelectorAll('.gd').forEach(e=>e.remove());if(!g)return;const a=g.dataset.a!=null,t=a?G:CMP.t,e=t.ev[+(a?g.dataset.a:g.dataset.b)],q=g.querySelector('rect'),m=$('map'),l=document.createElementNS('http://www.w3.org/2000/svg','text');
+  l.setAttribute('class','gd');l.setAttribute('fill','var(--ink)');l.setAttribute('text-anchor','middle');l.setAttribute('y',+q.getAttribute('y')-7);l.innerHTML=grade(e.x,e.s,t);$('cmp').appendChild(l);const w=l.getComputedTextLength()/2+10;l.setAttribute('x',Math.max(m.scrollLeft+w,Math.min(m.scrollLeft+m.clientWidth-w,+q.getAttribute('x')+34)))}
+const symC=g=>g.dataset.a!=null?G.ev[+g.dataset.a].s:CMP.t.ev[+g.dataset.b].s;let hc=null;
+$('cmp').addEventListener('pointerover',e=>{const g=e.target.closest('g.m');if(e.pointerType=='touch'||g==hc)return;hc=g;gradeC(g);clearTimeout(ht);if(g&&HOV&&awake()&&!PLAY)ht=setTimeout(()=>ring(symC(g)),70)});
+$('cmp').addEventListener('click',e=>{const g=e.target.closest('g.m');if(!g)return;gradeC(g);const w=g.dataset.b==null||(g.dataset.a!=null&&CMP.on!='b')?'a':'b',n=v=>v==null?null:+v;one(symC(g));CMP.on=w;CMP.at=+g.dataset[w];CMP.sel={a:n(g.dataset.a),b:n(g.dataset.b)};mark(w,CMP.at,true)});
+/* ---------- brano ---------- */
+function open(t,at=0){stop();endCmp();G=t;memo=new Map();OWN=new Map();each(t.S,(c,n)=>{let e=OWN.get(c);if(!e)OWN.set(c,e=new Map());e.set(n,(e.get(n)||0)+1)});
+  setOver(false);SIDE={};k=at;common();list();$('tt').textContent=t.t;$('ts').textContent=`${t.comp} · ${t.style} · ${TON[t.ton.k][1]}${t.ton.k=='X'?` (cadenze: ${t.ton.nc} in Do, ${t.ton.na} in La minore)`:''}`;
+  let top=0,rare=null;for(let i=1;i<t.ev.length;i++){const R=next(t.S.slice(0,i)),o=R.l.findIndex(z=>z.k==t.S[i]),p=o<0?0:R.l[o].p;if(o==0)top++;if(R.n>=30&&(!rare||p<rare.p))rare={p,i}}
+  $('fact').innerHTML=`Su ${t.ev.length-1} cambi di accordo, ${top} prendono la strada più probabile.`+(rare?` La svolta più rara: <button id="rare" data-i="${rare.i-1}">${esc(t.ev[rare.i-1].s)} → ${esc(t.ev[rare.i].s)}</button> (${rare.p?pct(rare.p):'mai dopo gli stessi accordi negli altri brani'}).`:'');
+  closePop();draw();centre(false);try{localStorage.setItem('ga-sentieri',t.t)}catch(e){}}
+$('fact').onclick=e=>{const b=e.target.closest('button');if(b){stop();go(+b.dataset.i)}};
+$('play').onclick=()=>PLAY?stop():play();$('rew').onclick=()=>{stop();go(0)};$('prev').onclick=()=>{stop();go(k-1)};
+const fwd=()=>{stop();go(k+1);prevV=null;strike(G.ev[k].s,audio().currentTime+.1,2*spb())};$('next').onclick=fwd;
+$('thr').onchange=$('dep').onchange=()=>{closePop();draw();centre()};{let rq=0;const tv=()=>{$('thrv').textContent='sopra il '+Math.round(+$('thr').value*100)+'%'};tv();$('thr').oninput=()=>{tv();if(rq)return;rq=requestAnimationFrame(()=>{rq=0;closePop();draw()})}}function setTF(v){TF=v;list()}
+$('mn').onchange=()=>{closePop();list();if(CMP)compare(CMP.t,CMP.an,true)};
+$('tn').onclick=e=>{const b=e.target.closest('[data-t]');if(b){closePop();setTF(TF==b.dataset.t?'':b.dataset.t)}};
+$('ls').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=COM[+b.dataset.c];if(CMP&&CMP.t==c.t){endCmp();list();draw();centre(false)}else compare(c.t,c)};
+$('ls').addEventListener('pointerover',e=>{const b=e.target.closest('[data-c]');if(CMP||pin||PLAY)return;light(null);if(b){const c=COM[+b.dataset.c],S=new Set();for(let i=c.i;i<c.i+c.L;i++){const q=G.S.slice(0,i+1);S.add('n'+q);if(i>c.i)S.add('e'+q)}let any=0;$('tree').querySelectorAll('[data-k]').forEach(x=>{if(S.has(x.dataset.k)){x.classList.add('on');any=1}});if(any)$('tree').classList.add('hl')}});
+$('ls').addEventListener('pointerleave',()=>{if(!pin)light(null)});
+$('hide').onclick=()=>{hidden=!hidden;$('hide').setAttribute('aria-pressed',hidden);$('hide').textContent=hidden?'Mostra il seguito':'Nascondi il seguito';closePop();draw()};
+$('all').onclick=()=>{stop();setOver(!over);closePop();draw();centre(false)};
+addEventListener('keydown',e=>{if(e.key=='Escape'){closePop();$('hits').hidden=true}if(/INPUT|SELECT/.test(e.target.tagName))return;const g=e.target.closest&&e.target.closest('g.n,g.m');
+  if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}));return}
+  if(CMP){if(e.key=='Escape'){endCmp();list();draw();centre(false)}else if(e.key==' '&&e.target.tagName!='BUTTON'){e.preventDefault();if(PLAY)stop();else $('cb').querySelector(`[data-pl=${CMP.on||'a'}]`).click()}return}if(e.key=='ArrowRight'){e.preventDefault();if(k<G.ev.length-1)fwd()}else if(e.key=='ArrowLeft'){e.preventDefault();stop();go(k-1)}else if(e.key==' '&&e.target.tagName!='BUTTON'){e.preventDefault();$('play').click()}});
+const norm=s=>s.normalize('NFD').replace(/[^a-z0-9 ]/gi,'').toLowerCase();let H=[];
+const srch=()=>{const q=norm($('q').value).trim();if(!q){$('hits').hidden=true;return}H=T.filter(t=>norm(t.t+' '+t.comp).includes(q)).sort((a,b)=>(norm(b.t).startsWith(q)-norm(a.t).startsWith(q))||b.fame-a.fame||a.t.localeCompare(b.t)).slice(0,7);
+  $('hits').innerHTML=H.length?H.map((t,i)=>`<button data-h="${i}">${esc(t.t)}<small>${esc(t.comp)}</small></button>`).join(''):'<button disabled>Nessun brano trovato</button>';$('hits').hidden=false};
+$('q').oninput=$('q').onfocus=srch;$('q').onkeydown=e=>{if(e.key=='Enter'&&H[0]&&!$('hits').hidden)choose(H[0])};
+const choose=t=>{$('hits').hidden=true;$('q').value='';$('q').blur();open(t)};
+$('hits').onclick=e=>{const b=e.target.closest('[data-h]');if(b)choose(H[+b.dataset.h])};
+document.addEventListener('click',e=>{if(!e.target.closest('.find'))$('hits').hidden=true;const w=e.composedPath();if(pin&&!w.includes(P)&&!w.includes($('map')))closePop()});
+if(innerWidth>=1200)$('dep').value=5;
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(CMP){drawCmp();stickC()}else if(G){draw();centre(false)}},150)});
+(()=>{addEventListener('message',e=>{const d=e.data;if(d&&d.nsTitles){HA=new Set(d.nsTitles);try{list();if(CMP)compare(CMP.t,CMP.an,true)}catch(x){}}});document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-x="ha"]');if(b&&parent!==window)parent.postMessage({nsOpen:b.dataset.t},'*')});try{parent.postMessage({nsReady:1},'*')}catch(x){}})();
+fetch('sentieri-brani.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(j=>{T=j.map(parse).filter(t=>t.ev.length>2);index();
+  const S=['Autumn Leaves','All The Things You Are','Corcovado','Misty','Giant Steps'].map(n=>T.find(t=>t.t==n)).filter(Boolean);
+  $('sugg').innerHTML=S.map((t,i)=>`<button data-s="${i}">${esc(t.t)}</button>`).join('');$('sugg').onclick=e=>{const b=e.target.closest('button');if(b)open(S[+b.dataset.s])};
+  let l=null;try{l=localStorage.getItem('ga-sentieri')}catch(e){}const hT=()=>{const m=location.hash.match(/t=([^&]*)/);return m?decodeURIComponent(m[1]):null};const h=hT();open(T.find(t=>t.t==h)||T.find(t=>t.t==l)||S[0]);addEventListener('hashchange',()=>{const x=T.find(t=>t.t==hT());if(x)open(x)})}).catch(e=>{$('tt').textContent='Non riesco a caricare il repertorio. Ricarica la pagina.';console.error(e)});
+}
+</script>
+</body>
+</html>

@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EarDegree</title>
+<title>Harmony Atlas — demo</title>
+<meta name="claude:search" content="Harmony Atlas, atlante d’ascolto per l’armonia di brani jazz e pop: analisi degli accordi colorati per funzione, mappa tonale, catalogo di cadenze ed esercizi a orecchio. In Allena c’è anche un quiz in cui si riconosce il brano dal solo giro di accordi. Simile a un’app di ear training con un real book analizzato.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -276,7 +277,9 @@ svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
 #keysb{min-height:34px;padding:0 10px;font-size:18px}
 .card .hd .fb{margin:0 0 0 auto;padding:0;border:0}.card .hd .sent{flex-basis:100%;order:5}.excapi{font-size:12px;color:var(--mute);align-self:center}
 details.cfam>summary{list-style:none;cursor:pointer}details.cfam>summary::-webkit-details-marker{display:none}details.cfam>summary h4::before{content:'▸ ';color:var(--mute)}details.cfam[open]>summary h4::before{content:'▾ '}details.cfam>summary h4{display:inline}
-@media(min-width:1101px){#tinfo{display:none}}
+#tinfo .tiS{font-size:19px}#tinfo.ticard{position:relative;background:#fffdf8;border:1px solid #e3ddd0;border-left:7px solid #8d8a83;border-radius:4px 12px 12px 4px;box-shadow:0 2px 0 #ece6d8,0 4px 0 #f4efe4;padding:10px 14px 12px;color:var(--ink);font-size:14.5px;line-height:1.55}#tinfo.ticard[data-f=T]{border-left-color:#2f7d5b}#tinfo.ticard[data-f=S]{border-left-color:#ec9a86}#tinfo.ticard[data-f=D]{border-left-color:#b3261e}
+#tinfo .tihead{display:flex;align-items:baseline;gap:10px;margin-bottom:4px;padding-bottom:4px;border-bottom:1px dashed #e3ddd0}#tinfo .tifn{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:#8d8a83}#tinfo[data-f=T] .tifn{color:#2f7d5b}#tinfo[data-f=S] .tifn{color:#c8644c}#tinfo[data-f=D] .tifn{color:#b3261e}#tinfo .tibar{margin-left:auto;font-size:12px;color:var(--mute);background:#f1ece1;border-radius:6px;padding:1px 8px}#tinfo .timute{color:var(--mute);font-size:12.5px}
+#tinfo.tiflip{animation:tiflip .22s ease-out}@keyframes tiflip{from{opacity:.35;transform:translateX(10px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){#tinfo.tiflip{animation:none}}#tinfo .tiev{color:#b3261e;font-weight:600}
 .xinfo{cursor:help;color:var(--mute);font-size:16px}
 .tb:has(.tc:nth-of-type(3)) .tch .s{font-size:14px}.tb:has(.tc:nth-of-type(3)) .tch .n.tn-berklee{font-size:11px}
 @media(max-width:700px){header nav.levels{order:5;flex-basis:100%}header .dob{margin-left:auto}}.toc{position:sticky;top:0;z-index:5;background:var(--bg,#fbfaf7);padding:6px 0;margin-bottom:10px}
@@ -290,7 +293,7 @@ details.cfam>summary{list-style:none;cursor:pointer}details.cfam>summary::-webki
 @media(max-width:600px){.tgrid .tb .bn{display:block}.tgrid .tb:nth-child(2n) .bn{display:none}}
 .clegend i.r,.cbar i.r{background:#185FA5}.clegend i.u,.cbar i.u,.cbar{background:repeating-linear-gradient(135deg,#F3B57A 0 4px,#E08A1E 4px 6px)}
 .tch.r-ii{box-shadow:inset 4px 0 0 var(--iiI)}
-.tch.r-v::before,.tch.r-vn::before,.tch.r-bd::before{position:absolute;top:1px;right:4px;font:700 12px Inter;color:var(--vI)}.tch.r-v::before{content:'→'}.tch.r-vn::before{content:'⇢'}.tch.r-bd::before{content:'↩';color:var(--bdT)}
+.tch.r-v::before,.tch.r-vn::before,.tch.r-bd::before{position:absolute;top:1px;right:4px;font:700 12px Inter;color:var(--vI)}.tch.r-v::before{content:'→'}.tch.r-vn::before{content:'↛'}.tch.r-v.sv::before{content:'⇢'}.tch.r-bd::before{content:'↩';color:var(--bdT)}
 .tch.r-mi::before{content:'';position:absolute;top:0;right:0;border-style:solid;border-width:0 12px 12px 0;border-color:transparent var(--paper) transparent transparent}
 .tc.fut .tch::before{visibility:hidden}.tc.fut .tch.r-ii{box-shadow:none}
 .htags{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}.htag{font:500 13px Inter;min-height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer}.htag:hover{border-color:var(--ink)}
@@ -514,12 +517,43 @@ a.main.btnlink{display:inline-flex;align-items:center;padding:9px 16px;border-ra
 .qtlr{align-items:center}.qtlfb{margin-left:auto;display:inline-flex;gap:4px}
 .qbar{height:auto;min-height:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3px 4px}
 .qtlh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.qtlh .fb,.qtlh>div{border:0!important;margin:0!important;padding:0!important}
+.trng{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--a-tr) 10%,var(--bg));border:1px solid color-mix(in srgb,var(--a-tr) 30%,transparent)}
+.tb.rng{background:color-mix(in srgb,var(--a-tr) 12%,transparent);border-radius:8px}
+
+/* quiz v2 */
+.q2{display:flex;flex-direction:column;gap:12px}
+.q2h{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.q2n{font:600 13px Inter;color:var(--mute)}.q2ty{font:600 12px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--a-tr)}.q2fb{margin-left:auto}
+.q2fb .fb,.q2fb>div{border:0!important;margin:0!important;padding:0!important}
+.q2opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:560px}
+.q2opts button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 8px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer;color:var(--ink)}
+.q2opts button b{font:700 22px var(--serif)}.q2opts button small{font:500 13px Inter;color:var(--mute)}
+.q2opts button:hover:not([disabled]){border-color:var(--ink)}
+.q2opts button.ok{border:2px solid #1D9E75;background:color-mix(in srgb,#1D9E75 10%,var(--bg))}.q2opts button.no{border:2px solid #D85A30;background:color-mix(in srgb,#D85A30 10%,var(--bg))}.q2opts button.dim{opacity:.55}
+.btnlink2{display:inline-flex;align-items:center;padding:8px 12px;border-radius:10px;border:1px solid var(--line);text-decoration:none;color:var(--ink);font:500 14px Inter}
+.q2sum h4{font:600 13px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:14px 0 6px}
+.hero-go .q2len button{min-width:38px}.hero-go{align-items:center;gap:8px}
+@media(max-width:700px){.q2opts button b{font-size:18px}.q2opts{gap:6px}}
+.q2 .verdict.no{border-color:#D85A30;background:color-mix(in srgb,#D85A30 9%,var(--bg))}.q2 .verdict.no b,.q2 .verdict.no{color:var(--ink)}
+.qg{display:inline-flex;align-items:center;gap:6px;margin-left:auto}.qg+.q2fb{margin-left:8px}.qg-n{transform-origin:40px 40px;transition:transform .7s cubic-bezier(.3,1.4,.5,1)}.qg-t{display:flex;flex-direction:column;line-height:1.1}.qg-t small{font:500 10px Inter;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}.qg-t b{font:600 13px Inter}
+.tkwrap{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:6px 0 10px}.tkleg{flex:0 0 104px;border-right:1px solid var(--line);background:var(--card,var(--bg))}.tkl{display:flex;flex-direction:column;justify-content:center;padding:0 10px;font-size:13px;line-height:1.25;transition:opacity .3s}.tkl b{font-weight:600}.tkl span{font-size:11px;color:var(--mute)}.tkl.off{opacity:.35}.tkl.x b{font-weight:400;color:var(--mute)}.tkscr{flex:1;overflow-x:auto;overflow-y:hidden}.tkscr svg{display:block}
+.tkband{fill:transparent}.tkband2{fill:var(--o);fill-opacity:.45}.tkbx{fill:transparent}.tklink{fill:none;stroke:var(--mute);stroke-width:1.5;opacity:.55}.tkpiv{stroke:#7F77DD;stroke-width:3}.tkghost{fill:none;stroke:var(--mute);opacity:.13}
+.tkc{cursor:pointer}.tkc text,.tko text{text-anchor:middle;dominant-baseline:central;pointer-events:none}.tks{font:600 13px Inter,sans-serif;fill:currentColor}.tkd{font:400 11px Inter,sans-serif;fill:currentColor;opacity:.8}.tkc{color:var(--oT)}.tkr-ii{fill:var(--ii)}.tkr-v,.tkr-vn,.tkr-bd,.tkr-bl{fill:var(--v)}.tkr-mi{fill:var(--mi)}.tkr-o{fill:var(--o);stroke:var(--line)}.tkdash{fill:transparent;stroke:var(--mute);stroke-width:1.2;stroke-dasharray:4 3}.tkc.cur rect{stroke:#E24B4A;stroke-width:2.2}.tkc.pivc rect{opacity:.85}.tksur{fill:#EF9F27}.tkc.now .tkb,.tko.now .tkpill{stroke:#E24B4A;stroke-width:2.2;stroke-dasharray:none}.tkbn{font:400 11px Inter,sans-serif;fill:var(--mute)}
+.tkray{fill:none;stroke:#378ADD;opacity:.45}.tkpill{stroke:var(--line)}.tko{cursor:pointer;color:var(--oT)}.tkpt{font:500 11px Inter,sans-serif;fill:currentColor}.tko:hover .tkray{opacity:.8}.tkfan.leave .tko:not(.real){opacity:0;transition:opacity .3s}.tkfan.leave .tko.real .tkray{opacity:.9}.tko.ok .tkpill{stroke:#3B6D11;stroke-width:2.5}.tko.no .tkpill{stroke:#888780;stroke-width:2.5;stroke-dasharray:3 2}.tkfan.done .tko:not(.ok):not(.no){opacity:.35}
+@media(prefers-reduced-motion:no-preference){.tkfan.anim .tkray{stroke-dasharray:420;stroke-dashoffset:420;animation:tkdraw .45s ease-out forwards}.tkfan.anim .tko rect,.tkfan.anim .tko text{opacity:0;animation:tkfade .25s ease-out .25s forwards}}@keyframes tkdraw{to{stroke-dashoffset:0}}@keyframes tkfade{to{opacity:1}}
+.tkbar{margin-bottom:6px}.tkgh{display:flex;align-items:center;gap:4px}@media(max-width:600px){.tkleg{flex-basis:76px}.tkl{padding:0 6px;font-size:12px}}
+.tkk0{fill:light-dark(#B5D4F4,#0C447C);stroke:light-dark(#185FA5,#85B7EB)}.tkk1{fill:light-dark(#E6F1FB,#173a5c);stroke:light-dark(#378ADD,#85B7EB)}.tkk2{fill:light-dark(#F1EFE8,#2C2C2A);stroke:light-dark(#888780,#B4B2A9)}.tkk3{fill:light-dark(#FAEEDA,#412402);stroke:light-dark(#BA7517,#EF9F27)}.tkk4{fill:light-dark(#FAC775,#633806);stroke:light-dark(#BA7517,#FAC775)}.tkk5{fill:light-dark(#F0997B,#712B13);stroke:light-dark(#993C1D,#F0997B)}.tkkx{fill:var(--o);stroke:var(--mute);stroke-dasharray:3 2}
+.tkc path,.tkpill{stroke-width:.8}.tkchr{stroke-dasharray:4 3;stroke-width:1.2}.tkmi{fill:none;stroke:#1D9E75;stroke-width:2.5;stroke-linecap:round}.tkc.cur .tkb{stroke:#E24B4A;stroke-width:2.2;stroke-dasharray:none}.tkc .tkb{stroke-width:1;stroke-linejoin:round}.tkswitch{stroke-dasharray:none;opacity:.7}
+.tkl{border-left:5px solid transparent}.tkk0b{border-left-color:light-dark(#B5D4F4,#0C447C)}.tkk1b{border-left-color:light-dark(#E6F1FB,#173a5c)}.tkk2b{border-left-color:light-dark(#D3D1C7,#2C2C2A)}.tkk3b{border-left-color:light-dark(#FAEEDA,#412402)}.tkk4b{border-left-color:light-dark(#FAC775,#633806)}.tkk5b{border-left-color:light-dark(#F0997B,#712B13)}
+.tkc{color:light-dark(#2C2C2A,#F1EFE8)}.tko{color:light-dark(#2C2C2A,#F1EFE8)}
+.fbrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}.fbrow .fb{margin:0;padding:0;border:0}.schb{display:inline-flex;align-items:center;gap:6px;width:auto!important;padding:0 12px!important;font-size:13px}.htags.sch{display:flex;flex-wrap:wrap;gap:8px}
+.tkexp{fill:none;stroke:#378ADD;stroke-width:1.6;stroke-dasharray:5 4}.tkbgh{fill:none;stroke:var(--mute);stroke-dasharray:4 4;stroke-width:1}.tkghl{stroke:var(--mute);stroke-width:1.2;stroke-dasharray:3 3}.tkc.ghc{opacity:.45}.tkc.ghc .tkb{stroke-dasharray:4 3}.tkl.gh{border-left-style:dashed;font-style:italic}
+.tc.brl,.tc.brr{position:relative}.tc.brl::after,.tc.brr::after{content:'';position:absolute;top:-4px;height:4px;border-top:1.5px solid var(--ink);pointer-events:none}.tc.brl::after{left:4px;right:-4px;border-left:1.5px solid var(--ink)}.tc.brr::after{left:-4px;right:4px;border-right:1.5px solid var(--ink)}.tgrid.noan .tc.brl::after,.tgrid.noan .tc.brr::after{display:none}
 </style>
-</head>
+<style id="ns-name">header h1{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}header h1 small{display:inline!important;font:500 13px Inter,sans-serif;color:var(--mute,#777);letter-spacing:0}@media(max-width:700px){header h1{gap:0 8px}header h1 small{display:block!important;width:100%;font-size:11px;margin-top:-2px}}</style></head>
 <body>
 <header>
   <div class="top">
-    <h1><a href="#home" class="brand">EarDegree</a><small data-t="subtitle"></small></h1>
+    <h1><a href="#home" class="brand">Harmony Atlas</a><small data-t="subtitle"></small></h1>
     <div class="omni" role="search"><input type="search" id="omni" data-tp="omniPh" autocomplete="off" spellcheck="false"><button id="omni-kb" class="omkb" type="button" aria-label="Keyboard" title="">🎹</button><div id="omni-r" class="omnir" role="listbox" hidden></div></div>
     <button id="omni-open" class="ico" type="button" aria-label="Cerca" title="Cerca"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
     <button class="dob" id="nav-do" aria-pressed="false"><span class="sw" aria-hidden="true"></span><span id="nav-do-l"></span></button>
@@ -547,7 +581,7 @@ a.main.btnlink{display:inline-flex;align-items:center;padding:9px 16px;border-ra
     <div id="h-stats"></div>
     <div class="hgrid3"><div class="panel" id="h-recent"></div><div class="panel" id="h-rec"></div></div>
     <div class="panel" id="h-trend"></div>
-    <p class="homex"><a href="#cadences"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg><span data-t="catMenu"></span></a><a href="#stats"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg><span data-t="statsTitle"></span></a><a href="#berklee"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg><span data-t="guideTitle"></span></a></p>
+    <p class="homex"><a href="#cadences"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg><span data-t="catMenu"></span></a><a href="#berklee"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg><span data-t="guideTitle"></span></a></p>
   </section>
 
   <section id="v-learn" hidden>
@@ -570,9 +604,9 @@ a.main.btnlink{display:inline-flex;align-items:center;padding:9px 16px;border-ra
       <div class="panel" id="l-map"></div>
       <p class="acts" style="margin:-6px 0 14px"><span class="note" id="lf-count"></span><button id="lf-clr" class="ghost" data-t="fClr" hidden></button></p>
       <label class="note" id="lf-hardw" style="display:flex;gap:8px;align-items:center;margin:-8px 0 14px"><input type="checkbox" id="lf-hard"><span data-t="fHard"></span></label>
-      <div id="lf-ex"></div>
-      <p class="acts"><button id="lf-prev" class="ghost" data-t="prev3"></button><button id="lf-more" data-t="more3"></button></p>
-      <div class="panel" style="margin-top:20px"><h2 data-t="quiz"></h2><p class="hint" data-t="iQuizHint"></p><div id="lf-quiz"></div></div>
+      <div id="lf-ex" hidden></div>
+      <p class="acts" hidden><button id="lf-prev" class="ghost" data-t="prev3"></button><button id="lf-more" data-t="more3"></button></p>
+      <div class="panel" style="margin-top:8px"><div id="lf-quiz"></div></div>
     </div>
     </section>
 
@@ -634,7 +668,7 @@ a.main.btnlink{display:inline-flex;align-items:center;padding:9px 16px;border-ra
 /* safety net: if the script does not start (old copy in the browser cache, upload still in progress), say so instead of showing empty buttons */
 window.addEventListener('load',()=>setTimeout(()=>{const b=document.getElementById('nav-learn');if(b&&!b.textContent.trim()){const d=document.createElement('div');d.style.cssText='margin:24px max(4vw,16px);padding:16px 18px;border:2px solid #c0392b;border-radius:12px;background:#fff;font:15px/1.5 Inter,system-ui,sans-serif';d.innerHTML='<b>La pagina non si è caricata del tutto.</b> Ricaricala forzando l’aggiornamento: <b>Cmd+Shift+R</b> (Mac) o <b>Ctrl+F5</b> (Windows). Se hai appena aggiornato il sito, attendi un paio di minuti.<br><b>The page did not finish loading.</b> Force a reload: <b>Cmd+Shift+R</b> / <b>Ctrl+F5</b>. If the site was just updated, wait a couple of minutes.';document.querySelector('header').after(d)}},2500));
 </script>
-<script src="config.js?v=2026-12-01a"></script>
-<script src="app.js?v=2026-12-05d"></script>
+<script src="config.js?v=2026-12-24d"></script>
+<script src="app.js?v=2026-12-24d"></script>
 </body>
 </html>
