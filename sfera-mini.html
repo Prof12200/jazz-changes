@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Sfera delle tonalità</title>
+<meta name="claude:search" content="Una sfera girevole in cui ogni meridiano è una tonalità maggiore, con la relativa minore su una sfera interna, e il circolo delle quinte passa per C in alto e F♯ in basso. Si sceglie una cadenza, una modulazione o uno standard jazz e un punto luminoso percorre gli accordi con il suono. Mappa armonica animata, cadenze e modulazioni in 3D.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#16181d,#f1f3f6);--soft:light-dark(#5b606b,#a9b0bc);--line:light-dark(#d9dbe0,#333945);--prep:light-dark(#0a55e0,#6ea3ff);--rest:light-dark(#007a45,#3fcf8a);--pull:light-dark(#cc4a00,#ff9350)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+main{min-height:100%;max-width:1240px;margin:auto;padding:14px 16px 18px;display:grid;gap:10px;grid-template-rows:auto minmax(400px,1fr) auto auto auto}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(24px,3.4vw,34px);line-height:1.05;margin:0;font-weight:800}
+select,button{font:600 16px Figtree,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:22px;min-height:44px;padding:0 16px;cursor:pointer}
+select{max-width:100%}
+button:hover,select:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--prep);outline-offset:2px}
+#play{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:122px}
+[aria-pressed=true]{border-color:var(--ink)}[aria-pressed=false]{color:var(--soft)}
+#stage{position:relative}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+#now{position:absolute;left:0;top:0;pointer-events:none}
+#now b{display:block;font-size:clamp(30px,5vw,54px);line-height:1.05;font-weight:800}
+#nn{max-width:240px;color:var(--soft)}#now span{display:block;font-size:17px;font-weight:600}
+#fol{position:absolute;right:0;bottom:0;display:flex;gap:8px;align-items:center;padding:0 14px}#fol[aria-pressed=true]{color:var(--prep);border-color:var(--line)}#fol[aria-pressed=false]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:640px){#fol span{display:none}}
+#strip{display:flex;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin}
+#strip button{flex:none;border:0;border-radius:0;min-height:52px;padding:4px 20px 4px 24px;margin-left:-9px;clip-path:polygon(0 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,0 100%,13px 50%);background:color-mix(in srgb,var(--c) 17%,var(--bg));line-height:1.15;text-align:center}
+#strip button:first-child{margin-left:0}
+#strip small{display:block;font-size:13px;color:var(--soft)}
+#strip .on{background:var(--c);color:var(--bg)}#strip .on small{color:var(--bg)}
+#strip i{flex:none;align-self:center;font:800 14px Figtree,sans-serif;padding:0 14px 0 10px;white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row label{display:flex;gap:8px;align-items:center;font-weight:600}
+input{accent-color:var(--ink);width:120px;height:44px}
+p{margin:0;color:var(--soft);font-size:15px;display:flex;flex-wrap:wrap;gap:2px 20px}
+p b{font-weight:800}
+:root,:root[data-theme=dark]{color-scheme:light}html,body{background:transparent}
+main{padding:0;min-height:0;height:100%;grid-template-rows:minmax(0,1fr)}
+header,#fol,#strip,.row,p{display:none!important}
+#now{top:auto;bottom:4px;left:6px}#now b{font-size:24px}#now span{font-size:12.5px}#nn{display:none!important}
+canvas{cursor:default}
+</style></head><body><main>
+<header><h1>Sfera delle tonalità</h1><select id="pick" aria-label="Percorso"></select></header>
+<div id="stage"><canvas id="cv" role="img" aria-label="Sfera con le dodici tonalità e il percorso degli accordi"></canvas><div id="now"><b id="nc"></b><span id="nf"></span><span id="nk"></span><span id="nn"></span></div><button id="fol" aria-pressed="true" title="La sfera si orienta da sola; trascinala per girarla a mano"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 11 21 3l-8 18-2-8z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="ft">Vista automatica</span></button></div>
+<div id="strip"></div>
+<div class="row"><button id="play">▶ Ascolta</button><button id="prev" aria-label="Accordo precedente">←</button><button id="next" aria-label="Accordo successivo">→</button><label>Tempo <input id="bpm" type="range" min="50" max="180" value="96"><span id="bv">96</span></label><button id="snd" aria-pressed="true">Suono</button></div>
+<p><span>Ogni meridiano è una tonalità: la maggiore sulla sfera esterna, la relativa minore su quella interna. Lo spillo pieno segna quella in corso.</span><span><b style="color:var(--prep)">Area blu</b> la sottodominante</span><span><b style="color:var(--rest)">Area verde</b> la casa</span><span><b style="color:var(--pull)">Area arancio</b> la dominante</span><span><b style="color:var(--pull)">Polo della dominante</b> il diminuito di settima</span><span>Filo punteggiato: accordo perno tra due tonalità.</span><span>Da un grado al vicino si sale di una terza: II, IV, VI, I, III, V, VII.</span><span id="note"></span></p>
+</main>
+<script>
+{
+
+const LOOP=true,PICK=4,POSTER=11;
+const $=i=>document.getElementById(i),D=Math.PI/180,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const KEYS=['C','G','D','A','E','B','F♯','D♭','A♭','E♭','B♭','F'];
+// Catena delle terze lungo il meridiano, un passo = 22 gradi: II IV VI I III V VII. Centri delle aree: IV, I, V.
+const ST=22,CH=['II','IV','VI','I','III','V','VII'],POS=Object.fromEntries(CH.map((f,i)=>[f,(i-3)*ST]));
+// il diminuito di settima sta al polo della dominante, comune a tutti i meridiani
+POS['VIIº']=90;
+// accordi cromatici: accanto al grado che sostituiscono o alterano
+const SIDE={IVm:'IV','V7/VI':'III','♭IIIº':'III',subV:'V'},LAT=12;for(const k in SIDE)POS[k]=POS[SIDE[k]];
+const AREA={'VIIº':'polo della dominante, quattro uscite possibili',II:'area di sottodominante',IV:'centro della sottodominante',VI:'tra sottodominante e tonica',I:'casa',III:'tra tonica e dominante',V:'centro della dominante',VII:'area di dominante (V senza fondamentale)',IVm:'accanto al IV',subV:'accanto al V','V7/VI':'accanto al III','♭IIIº':'accanto al III, di passaggio'};
+const ROLE={'VIIº':'pull',II:'prep',IV:'prep',IVm:'prep',I:'rest',VI:'rest',III:'rest',V:'pull',VII:'pull',subV:'pull','V7/VI':'pull','♭IIIº':'pull'};
+const role=c=>c.r,weak=c=>(c.f=='VI'||c.f=='III')&&c.r=='rest'; // riposo incompleto: punto vuoto
+// nome della nota dalla posizione sulla linea delle quinte (C = 0)
+const nm=q=>{const i=q+1;return 'FCGDAEB'[((i%7)+7)%7]+(i>6?'♯':i<0?'♭':'')};
+// livello interno: tonalità minori relative, sullo stesso meridiano della maggiore
+const MIN=['Am','Em','Bm','F♯m','C♯m','G♯m','E♭m','B♭m','Fm','Cm','Gm','Dm'],RIN=.62,rad=c=>c.m?RIN:1,kn=c=>(c.m?MIN:KEYS)[c.k],same=(a,b)=>a.k==b.k&&a.m==b.m;
+const two=[...Array(13)].map((_,n)=>{let q=-n;if(q<-5)q+=12;return `${KEYS[(q+12)%12]}: II ${nm(q+2)}m7 2, V ${nm(q+1)}7 2, I ${nm(q)}maj7 4`}).join(' | ');
+const PATHS=[
+['I sette gradi in C','C: II Dm7 2, IV Fmaj7 2, VI Am7 2, I Cmaj7 4, III Em7 2, V G7 2, VII Bm7♭5 2, I Cmaj7 4'],
+['I sette gradi in A minore','Am: II Bm7♭5 2, IV Dm7 2, VI Fmaj7 2, I Am 4, III Cmaj7 2, V E7 2, VIIº G♯º7 2, I Am 4'],
+['Da C ad A minore e ritorno','C: I Cmaj7 4, II Dm7 4, V G7 4, I Cmaj7 4 | Am: II Bm7♭5 4, V E7 4, I Am 8 | C: II Dm7 4, V G7 4, I Cmaj7 8'],
+['Autumn Leaves','C: II Dm7 4, V G7 4, I Cmaj7 4, IV Fmaj7 4 | Am: II Bm7♭5 4, V E7♭13 4, I Am6 8, II Bm7♭5 4, V E7♭13 4, I Am6 8 | C: II Dm7 4, V G7 4, I Cmaj7 4, IV Fmaj7 4 | Am: II Bm7♭5 4, V E7♭13 4, I Am6 8','Brano portato in A minore: una A, il B e un finale abbreviato.'],
+['All The Things You Are','C: VI Am7 4, II Dm7 4, V G7 4, I Cmaj7 4, IV Fmaj7 4 | E: II F♯m7 2, V B7 2, I Emaj7 8 | G: VI Em7 4, II Am7 4, V D7 4, I Gmaj7 4, IV Cmaj7 4 | B: II C♯m7 2, V F♯7 2, I Bmaj7 8, II C♯m7 4, V F♯7 4, I Bmaj7 8 | A♭: II B♭m7♭5 4, V E♭7♭9 4, I A♭maj7 4 | C: V7/VI E7♭13 4, VI Am7 4, II Dm7 4, V G7 4, I Cmaj7 4, IV Fmaj7 4, IVm Fm(maj7) 4, III Em7 4, ♭IIIº E♭º7 4, II Dm7 4, V G7 4, I Cmaj7 8','Brano portato in C, senza il giro finale di ritorno. Tonalità lette da Claude.'],
+['II – V – I','C: II Dm7 4, V G7 4, I Cmaj7 8'],
+['Cadenza d’inganno','C: I Cmaj7 4, II Dm7 4, V G7 4, VI Am7 8'],
+['Cadenza sospesa','C: I Cmaj7 4, VI Am7 4, II Dm7 4, V G7 8'],
+['Sostituzione di tritono','C: II Dm7 4, subV D♭7 4, I Cmaj7 8'],
+['Da C a G (vicina)','C: I Cmaj7 4, II Dm7 4, V G7 4, I Cmaj7 4 | G: II Am7 4, V D7 4, I Gmaj7 8'],
+['Da C a E♭ con Bº7','C: I Cmaj7 4, II Dm7 4, V G7 4, I Cmaj7 4, VIIº Bº7 4 | E♭: I E♭maj7 8'],
+['Il diminuito, porta di quattro tonalità','C: I Cmaj7 4, VIIº Bº7 4 | E♭: I E♭maj7 4, VIIº Dº7 4 | F♯: I F♯maj7 4, VIIº E♯º7 4 | A: I Amaj7 4, VIIº G♯º7 4 | C: I Cmaj7 8','I quattro diminuiti hanno le stesse quattro note: B, D, F, A♭.'],
+['Da C a F♯ (la più lontana)','C: I Cmaj7 4, II Dm7 4, V G7 4, I Cmaj7 4 | F♯: II G♯m7 4, V C♯7 4, I F♯maj7 8'],
+['II – V – I in tutte le tonalità',two]];
+const Q={m:[0,3,7],m6:[0,3,7,9],maj7:[0,4,7,11],m7:[0,3,7,10],7:[0,4,7,10],'m7♭5':[0,3,6,10],'7♭9':[0,4,7,10,13],'7♭13':[0,4,8,10],'(maj7)':[0,3,7,11],'m(maj7)':[0,3,7,11],'º7':[0,3,6,9]};
+const parse=s=>{let t=0;return s.split(' | ').flatMap(b=>{const [k,r]=b.split(': ');return r.split(', ').map(c=>{const [f,n,d]=c.split(' ');const m=n.match(/^([A-G])([♯♭]?)(.*)$/),pc=({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]=='♯'?1:m[2]?11:0))%12;const mi=k.endsWith('m'),o={k:(mi?MIN:KEYS).indexOf(k),m:mi?1:0,f,n,d:+d,t,pc,q:Q[m[3]]};t+=o.d;return o})}).map((c,i,a)=>{const p=a[i-1]?.f,n=a[i+1];c.r=c.f=='VI'&&p!='V'&&n&&same(n,c)&&['II','V'].includes(n.f)?'prep':ROLE[c.f];return c})};
+// accordo perno: vicino a un cambio di tonalità e diatonico anche nell'altra
+const DIA=[{I:[0,'maj7'],II:[2,'m7'],III:[4,'m7'],IV:[5,'maj7'],V:[7,'7'],VI:[9,'m7'],VII:[11,'m7♭5']},{I:[0,'m7'],II:[2,'m7♭5'],III:[3,'maj7'],IV:[5,'m7'],V:[7,'7'],VI:[8,'maj7'],'VIIº':[11,'º7']}];
+const degIn=(c,o)=>{const t=(o.k*7+(o.m?9:0))%12;return Object.keys(DIA[o.m]).find(f=>(t+DIA[o.m][f][0])%12==c.pc&&Q[DIA[o.m][f][1]].join()==c.q.join())};
+const pivots=a=>a.forEach((c,i)=>{for(const o of [a[i+1],a[i-1]]){if(!o||same(c,o)||c.pv)continue;const f=degIn(c,o);if(f)c.pv={f,k:o.k,m:o.m,o:o==a[i+1]?i+1:i-1}}});
+let P,th,beat=0,run=false,cur=0,snd=false,fol=true,yaw=-75,tilt=40,tyaw=-75,ttilt=40,last=0,ac,mg,prevV;
+
+// ---- suono ----
+const voice=c=>{const top=c.q.slice(1);let best,bs=1e9;for(let inv=0;inv<top.length;inv++){let v=top.map((x,i)=>52+((c.pc+x-52)%12+12)%12);v=v.map((x,i)=>i<inv?x+12:x).sort((a,b)=>a-b);const m=v.reduce((a,b)=>a+b)/v.length,s=Math.abs(m-(prevV??60));if(s<bs&&new Set(v).size==v.length){bs=s;best=v;c._m=m}}prevV=c._m;return[36+((c.pc+8)%12)-8+(c.pc<4?12:0),...best]};
+const play=c=>{if(!snd)return;try{ac??=new(window.AudioContext||webkitAudioContext)();ac.resume()}catch{return}
+ if(!mg){mg=ac.createDynamicsCompressor();const g=ac.createGain();g.gain.value=.5;mg.connect(g);g.connect(ac.destination)}
+ const t0=ac.currentTime+.01,len=Math.min(c.d*60/$('bpm').value,4.5);
+ voice(c).forEach((m,i)=>{const g=ac.createGain(),f=ac.createBiquadFilter(),t=t0+i*.012;f.type='lowpass';f.frequency.setValueAtTime(2600,t);f.frequency.exponentialRampToValueAtTime(700,t+1.2);
+  const a=i?.12:.2;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.012);g.gain.exponentialRampToValueAtTime(a*.45,t+len*.6);g.gain.setTargetAtTime(0,t+len*.6,len*.11);f.connect(g);g.connect(mg);
+  for(const [h,w] of [[1,1],[2,.28],[3,.1]]){const o=ac.createOscillator(),w1=ac.createGain();o.type=h==1?'triangle':'sine';w1.gain.value=w;o.frequency.value=440*2**((m-69)/12)*h;o.connect(w1);w1.connect(f);o.start(t);o.stop(t+len*1.25)}})};
+
+// ---- geometria ----
+const proj=(a,b,r=1)=>{a*=D;b*=D;let x=r*Math.cos(b)*Math.sin(a),y=r*Math.cos(b)*Math.cos(a),z=r*Math.sin(b);const cy=Math.cos(yaw*D),sy=Math.sin(yaw*D),ct=Math.cos(tilt*D),st=Math.sin(tilt*D);[x,z]=[x*cy-z*sy,x*sy+z*cy];return[x,y*ct-z*st,y*st+z*ct]};
+const lon=i=>th[i]+(SIDE[P[i].f]?LAT/Math.cos(POS[P[i].f]*D):0);
+const ease=u=>u<.5?2*u*u:1-(-2*u+2)**2/2;
+const at=(i,u)=>{const a=P[i],b=P[i+1],A=a.f=='VIIº'?lon(i+1):lon(i),B=b.f=='VIIº'?lon(i):lon(i+1),pa=POS[a.f],pb=POS[b.f],s=Math.sin(Math.PI*u),mod=a.k!=b.k,lev=a.m!=b.m;return[A+(B-A)*u+(mod||lev?0:(b.f=='VI'&&a.f=='V'?16:pb>pa?9:-6)*s),pa+(pb-pa)*u,1.012*(rad(a)+(rad(b)-rad(a))*u)+(mod?.05+Math.abs(B-A)/900:0)*s]};
+const cv=$('cv'),g=cv.getContext('2d');let W=0,H=0,col={};
+const probe=document.createElement('i');document.body.append(probe);
+const colors=()=>{for(const k of ['bg','ink','soft','line','prep','rest','pull']){probe.style.color=`var(--${k})`;col[k]=getComputedStyle(probe).color}};
+const size=()=>{const r=$('stage').getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)};
+const draw=()=>{if(!W)return;const mv=travel(),a0=P[mv.i],a1=P[mv.i+1]||a0,mm=a0.m+(a1.m-a0.m)*mv.u; // mm: 0 sfera esterna, 1 interna; scendendo ci si avvicina
+ g.clearRect(0,0,W,H);const top=0,R=Math.min(W,H)*.3*(1+.36*mm),cx=W/2,cy=H*.48;
+ const per=p=>5/(5-p[2]),S=p=>[cx+p[0]*R*per(p),cy-p[1]*R*per(p)]; // prospettiva: ciò che è vicino è più grande
+ const front=p=>p[2]>=(p[0]**2+p[1]**2+p[2]**2)/5||(p[0]**2+p[1]**2)*per(p)**2>1.06;
+ const curve=(fn,n,c,w,a,back=.28)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='butt';g.lineJoin='round';const vis=(p,q)=>front(p)||front(q);let p=fn(0),v=null;
+  for(let i=1;i<=n;i++){const q=fn(i/n),z=vis(p,q);if(z!==v){if(v!==null)g.stroke();v=z;g.globalAlpha=a*(z?1:back);g.beginPath();g.moveTo(...S(p))}g.lineTo(...S(q));p=q}g.stroke();g.globalAlpha=1};
+ g.beginPath();g.arc(cx,cy,R*1.0206,0,7);g.strokeStyle=col.soft;g.lineWidth=.7;g.stroke();
+ const now=P[cur],K=now.k,used=new Set(P.map(c=>c.k));
+ const RL=1-(1-RIN)*mm,out=1-.68*mm,anyMin=P.some(c=>c.m);
+ g.globalAlpha=.25+.75*mm;g.fillStyle=col.bg;g.strokeStyle=col.soft;g.lineWidth=.8;g.beginPath();g.arc(cx,cy,R*RIN*1.008,0,7);if(mm>0)g.fill();g.stroke();g.globalAlpha=1;
+ for(let k=0;k<12;k++)curve(u=>proj(k*30,-90+180*u),40,k==K?col.ink:col.soft,k==K?1.4:.6,(k==K?.95:.32)*out);
+ if(mm>0)curve(u=>proj(K*30,-90+180*u,RIN),40,col.ink,1.4,.95*mm);
+ curve(u=>proj(u*360,POS.IV),90,col.prep,.8,.55*out);curve(u=>proj(u*360,POS.V),90,col.pull,.8,.55*out);curve(u=>proj(u*360,0),120,col.rest,1.8,.9*out);
+ curve(u=>proj(u*360,0,RIN),100,col.rest,1+.8*mm,.3+.6*mm);
+ if(anyMin)curve(u=>proj(K*30,0,1-(1-RIN)*u),2,col.ink,1.2,.6);
+ // tre aree tonde della tonalità in corso
+ // ogni area è una calotta bombata: spicchi con luce dall'alto a sinistra, anelli e bordo
+ const cap=(b0,rr,w,h)=>{const sb=Math.sin(b0)*Math.cos(rr)+Math.cos(b0)*Math.sin(rr)*Math.cos(w),b=Math.asin(sb),a=Math.atan2(Math.sin(w)*Math.sin(rr)*Math.cos(b0),Math.cos(rr)-Math.sin(b0)*sb);return proj(K*30+a/D,b/D,RL*(1+h))},L=[-.5,.68,.54];
+ for(const [f,c] of [['IV','prep'],['V','pull'],['I','rest']]){const NR=5,NW=24,rm=27*D,b0=POS[f]*D,hh=q=>.085*(1-q*q),o=cap(b0,0,0,0),G=[];
+  for(let i=0;i<=NR;i++)G.push([...Array(NW+1)].map((_,j)=>cap(b0,rm*i/NR,j/NW*2*Math.PI,hh(i/NR))));
+  g.fillStyle=col[c];const cells=[];for(let i=0;i<NR;i++)for(let j=0;j<NW;j++){const q=[G[i][j],G[i+1][j],G[i+1][j+1],G[i][j+1]],m=[0,1,2].map(x=>(q[0][x]+q[1][x]+q[2][x]+q[3][x])/4),n=m.map((x,t)=>x+1.6*(x-o[t])),l=Math.hypot(...n);cells.push([m[2],q,Math.max(0,(n[0]*L[0]+n[1]*L[1]+n[2]*L[2])/l),front(m)])}
+  cells.sort((a,b)=>a[0]-b[0]);for(const [,q,lit,fr] of cells){g.globalAlpha=(.05+.42*(1-lit)**1.3)*(fr?1:.45);g.beginPath();q.forEach(p=>g.lineTo(...S(p)));g.closePath();g.fill()}
+  for(const [i,w,al] of [[NR,1.4,.9],[3,.6,.4]])curve(u=>cap(b0,rm*i/NR,u*2*Math.PI,hh(i/NR)),48,col[c],w,al,.4)}
+ // scia: ogni tratto sbiadisce a poco a poco e sparisce dopo sei accordi
+ const FADE=6,here=cur+Math.max(0,Math.min(1,(beat-now.t)/now.d));
+ for(let i=0;i<=mv.i&&i<P.length-1;i++){const e=i<mv.i?1:mv.u;if(e<=0)continue;const left=Math.max(0,1-Math.max(0,here-i-1)/FADE),al=left**1.4;if(!al)continue;const n=same(P[i],P[i+1])?20:40;curve(u=>proj(...at(i,u*e)),n,col[role(P[i])],1+1.8*left,al,.45)}
+ // tonalità sul circolo
+ g.textAlign='center';g.textBaseline='middle';
+ // spilli: base sul circolo, gambo perpendicolare alla sfera, etichetta fuori
+ const node=(k,m)=>{const on=k==K&&m==now.m,seen=P.some(c=>c.k==k&&c.m==m),hot=now.f=='VIIº'&&m==now.m&&(k-K)%3==0,vis=m?mm:1-mm*.85;if(m&&!on&&!seen&&mm<.05)return;
+  const r0=m?RIN:1,p=proj(k*30,0,r0),q=proj(k*30,0,r0+(m?.24:.3)),A=S(p),B=S(q),al=(front(p)?1:.4)*(on||hot?1:k==K&&seen?Math.max(vis,.8):vis);if(!al)return;g.globalAlpha=al;
+  const c=hot?col.pull:on?col.ink:col.rest,t=(m?MIN:KEYS)[k],z=per(q),fs=(on?17:13.5)*z*(m?.9:1);g.strokeStyle=c;g.fillStyle=c;g.lineWidth=on||hot?1.8:1;g.beginPath();g.moveTo(...A);g.lineTo(...B);g.stroke();g.beginPath();g.arc(...A,on?4:2.6,0,7);g.fill();
+  g.font=`800 ${fs}px Figtree,sans-serif`;const h=fs*1.5,w=Math.max(h,g.measureText(t).width+fs*.75);g.beginPath();g.roundRect(B[0]-w/2,B[1]-h/2,w,h,h/2);g.fillStyle=on||hot?c:col.bg;g.globalAlpha=on||hot?al:Math.min(1,al+.35);g.fill();g.globalAlpha=al;g.stroke();g.fillStyle=on||hot?col.bg:seen?col.ink:col.soft;g.fillText(t,B[0],B[1]+1)};
+ const zs=[];for(const m of [0,1])for(let k=0;k<12;k++)zs.push([k,m,proj(k*30,0)[2]+(m==now.m?2:0)]);zs.sort((a,b)=>a[2]-b[2]).forEach(a=>node(a[0],a[1]));
+ for(const f of [...CH,'VIIº']){if(f=='I'||f=='VII'&&now.m||f==now.f&&f=='VIIº')continue;const p=proj(K*30,POS[f],RL),[x,y]=S(p),[lx,ly]=f=='VIIº'?[x-26,y+2]:S(proj(K*30-9/Math.cos(POS[f]*D),POS[f],RL));g.globalAlpha=p[2]>-.15?1:.5;g.fillStyle=col.ink;g.beginPath();g.arc(x,y,3,0,7);g.fill();g.font='800 14px Figtree,sans-serif';g.fillText(f=='VIIº'?'º7':f,lx,ly)}
+ g.globalAlpha=1;
+ const dot=(p,r,c,ring,hollow)=>{const[x,y]=S(p);g.globalAlpha=front(p)?1:.55;g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill();if(hollow){g.fillStyle=col.bg;g.beginPath();g.arc(x,y,r*.55,0,7);g.fill()}if(ring){g.strokeStyle=col.bg;g.lineWidth=3;g.stroke();g.strokeStyle=c;g.lineWidth=2;g.beginPath();g.arc(x,y,r+5,0,7);g.stroke()}g.globalAlpha=1;return[x,y]};
+ const hd=S(proj(K*30,0,RL+(now.m?.24:.3))),obs=[hd,hd,...[...CH,'VIIº'].map(f=>S(proj(K*30,POS[f],RL)))];
+ const tag=(t,x,y,c,s,a=1)=>{g.font=`800 ${s}px Figtree,sans-serif`;const w=g.measureText(t).width/2+7;let X=x,Y=y,top=-1e9;for(let d=0;d<8;d++){const an=d*Math.PI/4,u=x+Math.cos(an)*(w+s),v=y+Math.sin(an)*(s*1.7),Cx=Math.max(w+2,Math.min(W-w-2,u)),Cy=Math.max(s,Math.min(H-s,v)),free=Math.min(...obs.map(o=>Math.hypot(Math.max(0,Math.abs(o[0]-Cx)-w),Math.max(0,Math.abs(o[1]-Cy)-s*.8))))-Math.hypot(u-Cx,v-Cy)*2;if(free>top+1){top=free;X=Cx;Y=Cy}}g.globalAlpha=.88*a;g.fillStyle=col.bg;g.beginPath();g.roundRect(X-w,Y-s*.75,w*2,s*1.5,s*.5);g.fill();g.globalAlpha=a;g.fillStyle=c;g.fillText(t,X,Y+1);g.globalAlpha=1};
+ // al polo: le quattro tonalità su cui il diminuito può risolvere
+ if(now.f=='VIIº'){g.setLineDash([2,7]);for(let j=0;j<4;j++){const k=(K+3*j)%12;curve(u=>proj(k*30,90-90*u,1.01*RL),30,col.pull,2,.95,.5);}g.setLineDash([]);g.globalAlpha=1}
+ // filo del perno, finché il punto è fermo sull'accordo
+ if(now.pv&&!(mv.u>0&&mv.i==cur)){const v=now.pv,q=proj(th[v.o],POS[v.f],1.012*rad(v)),A=S(proj(lon(cur),POS[now.f],1.012*rad(now))),B=S(q);g.strokeStyle=col.ink;g.lineWidth=1.5;g.setLineDash([2,6]);g.lineCap='round';g.beginPath();g.moveTo(...A);g.lineTo(...B);g.stroke();g.setLineDash([]);g.fillStyle=col.bg;g.beginPath();g.arc(...B,9,0,7);g.fill();g.stroke();const t=`${v.f} di ${kn(v)}`;g.font='800 15px Figtree,sans-serif';const w=g.measureText(t).width+14,X=Math.min(B[0]+16,W-w);g.globalAlpha=.9;g.fillStyle=col.bg;g.beginPath();g.roundRect(X,B[1]-12,w,24,8);g.fill();g.globalAlpha=1;g.fillStyle=col.ink;g.fillText(t,X+w/2,B[1]+1)}
+ // inganno: la tonica attesa resta tratteggiata, il percorso va altrove
+ const v=now.f=='V'?cur:cur-1,tr=P[v]?.f=='V'&&P[v+1]?.f=='VI'&&same(P[v],P[v+1]);
+ if(tr){const a=th[v],[x,y]=S(proj(a,0,1.012*rad(now)));g.setLineDash([6,6]);g.strokeStyle=col.ink;g.lineWidth=1.5;g.beginPath();for(let i=0;i<=20;i++)g.lineTo(...S(proj(a-7*Math.sin(Math.PI*i/20),POS.V*(1-i/20),1.012*rad(now))));g.stroke();g.beginPath();g.arc(x,y,22,0,7);g.stroke();g.setLineDash([]);tag((now.m?MIN[now.k]:KEYS[now.k]+'maj7')+' atteso',x-W*.12,y+4,col.ink,15)}
+ if(cur<P.length-1&&now.f!='VIIº'){const n=P[cur+1],p=proj(lon(cur+1),POS[n.f],1.012*rad(n)),c=col[role(n)],xy=dot(p,5,c,false,weak(n));if(mv.u>0&&mv.i==cur)tag(n.n,...xy,c,15,.75)}
+ const c=col[role(now)],moving=mv.u>0&&mv.i==cur;
+ if(moving)dot(proj(lon(cur),POS[now.f],1.012*rad(now)),6,c);
+ const xy=dot(proj(...(moving?at(cur,mv.u):[lon(cur),POS[now.f],1.012*rad(now)])),11,c,true,!moving&&weak(now));
+ if(!moving)tag(now.n,...xy,c,20)};
+// il punto resta fermo sull'accordo, poi parte e arriva sul battere del successivo
+const travel=()=>{const c=P[cur];if(cur>=P.length-1)return{i:cur,u:0};const go=Math.min(c.d*.6,2.4),u=(beat-(c.t+c.d-go))/go;return{i:cur,u:still?0:ease(Math.max(0,Math.min(1,u)))}};
+const EN=location.hash=='#en';/* landing inglese */
+const show=()=>{const c=P[cur];$('nc').textContent=c.n;$('nc').style.color=`var(--${role(c)})`;$('nf').textContent=c.f=='subV'?(EN?'tritone substitute (V)':'sostituzione di tritono (V)'):c.f=='IVm'?(EN?'IVm (interchange)':'IVm (interscambio)'):c.f;$('nk').textContent=EN?'key of '+(c.m?MIN[c.k].slice(0,-1)+' minor':KEYS[c.k]+' major'):'tonalità di '+(c.m?MIN[c.k].slice(0,-1)+' minore':KEYS[c.k]+' maggiore');$('nn').textContent=AREA[c.f];
+ [...$('strip').querySelectorAll('button')].forEach((b,i)=>{b.classList.toggle('on',i==cur);if(i==cur){const s=$('strip');s.scrollTo({left:b.offsetLeft-s.offsetLeft-s.clientWidth/2+b.offsetWidth/2,behavior:still?'auto':'smooth'})}});};
+// inquadratura per ogni tonalità [rotazione, inclinazione]: C resta in alto e lo spillo non copre i gradi
+const CAM=[[-75,40],[-50,65],[50,60],[75,40],[80,15],[80,-15],[75,-40],[-80,-15],[-80,15],[-75,40],[-50,60],[-80,10]];
+const aim=()=>{const m=travel(),A=CAM[P[m.i].k],B=CAM[(P[m.i+1]||P[m.i]).k];tyaw=A[0]+(B[0]-A[0])*m.u;ttilt=A[1]+(B[1]-A[1])*m.u};
+const label=()=>$('play').textContent=run?'❚❚ Pausa':cur>0||beat>0?'▶ Riprendi':'▶ Ascolta';
+const go=(i,s=true)=>{cur=Math.max(0,Math.min(P.length-1,i));beat=P[cur].t;show();if(s)play(P[cur]);label();kick()};
+const load=i=>{P=parse(PATHS[i][1]);pivots(P);th=[];P.forEach((c,j)=>{let a=c.k*30;if(j){while(a-th[j-1]>180)a-=360;while(a-th[j-1]<-180)a+=360}th.push(a)});
+ let k='';$('strip').innerHTML=P.map((c,j)=>{const h=kn(c)!=k?`<i>${k=kn(c)}</i>`:'';return h+`<button data-i="${j}" style="--c:var(--${role(c)})">${c.n}<small>${c.f}${c.pv?` = ${c.pv.f} di ${kn(c.pv)}`:''}</small></button>`}).join('');$('note').textContent=PATHS[i][2]||'';prevV=undefined;run=false;beat=0;go(0,false)};
+let raf=0;const kick=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}};
+const frame=t=>{raf=0;const dt=Math.min(t-last,100)/1000;last=t;
+ if(run){beat+=dt*$('bpm').value/60;const e=P[P.length-1];while(cur<P.length-1&&beat>=P[cur+1].t){cur++;show();play(P[cur])}if(beat>=e.t+e.d){run=false;beat=0;cur=P.length-1;label();$('play').textContent='▶ Da capo';ended=true;if(LOOP){ended=false;run=true;go(0,false)}}}
+ if(fol){aim();const s=still?1:1-Math.exp(-dt*2.2);yaw+=(tyaw-yaw)*s;tilt+=(ttilt-tilt)*s}
+ draw();if(run||fol&&Math.abs(tyaw-yaw)+Math.abs(ttilt-tilt)>.05)raf=requestAnimationFrame(frame)};
+let ended=false;
+$('pick').innerHTML=PATHS.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join('');
+$('pick').onchange=e=>{ended=false;setF(true);load(+e.target.value)};
+$('play').onclick=()=>{if(run){run=false;label();return}if(ended){ended=false;cur=0;beat=0}run=true;const fresh=beat<=P[cur].t+.01;if(fresh)go(cur);label();kick()};
+const step=d=>{run=false;ended=false;go(cur+d)};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('strip').onclick=e=>{const b=e.target.closest('button');if(b){run=false;ended=false;go(+b.dataset.i)}};
+$('bpm').oninput=e=>$('bv').textContent=e.target.value;
+$('snd').onclick=e=>{snd=!snd;e.target.setAttribute('aria-pressed',snd);if(mg&&!snd){ac.suspend()}};
+const setF=v=>{fol=v;$('fol').setAttribute('aria-pressed',v);$('fol').setAttribute('aria-label',v?'Vista automatica attiva':'Riattiva la vista automatica');$('ft').textContent=v?'Vista automatica':'Torna alla vista automatica';kick()};
+$('fol').onclick=()=>setF(!fol);
+let dr=null;cv.onpointerdown=e=>{dr=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!dr)return;const dx=e.clientX-dr[0],dy=e.clientY-dr[1];if(fol&&Math.hypot(dx,dy)<4)return;if(fol)setF(false);yaw-=dx*.4;tilt=Math.max(-85,Math.min(85,tilt+dy*.4));dr=[e.clientX,e.clientY];kick()};
+cv.onpointerup=cv.onpointercancel=()=>dr=null;
+const ro=new ResizeObserver(()=>{size();draw()});
+const recol=()=>{colors();P&&draw()};
+const mo=new MutationObserver(recol);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',recol);
+colors();load(PICK);$('bpm').value=132;go(Math.min(POSTER,P.length-1),false);
+addEventListener('message',e=>{if(e.data==='play'){ended=false;cur=0;beat=0;run=true;setF(true);go(0,false)}else if(e.data==='stop'){run=false;ended=false;setF(true);go(Math.min(POSTER,P.length-1),false)}});ro.observe($('stage'));document.fonts?.ready.then(()=>draw());
+}
+</script></body></html>
