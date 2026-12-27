@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La cima nei brani AABA</title>
+<meta name="claude:search" content="Prototipo per un'app di ear training: un profilo di montagna mostra dove cade il picco di attivazione armonica in 531 standard jazz di forma AABA. Ogni brano è un puntino; si sceglie lo stile, si apre un brano, si vede il suo profilo sopra quello medio e si ascolta la cima. Pagina di dati su fondo rosso vino.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141012);--ink:light-dark(#1a1416,#f1ecee);--mute:light-dark(#6b6266,#a59ca0);--line:light-dark(#e7e1e3,#2e2629);--band:light-dark(#7d1828,#4a0f1b);--acc:#ffd166;--bar:light-dark(#8c1c2c,#d9596c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.08;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,48px)}h2{font-size:clamp(24px,3vw,32px)}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--band);color:#fff;padding:28px 0 30px}
+header p{margin:0 0 16px;max-width:44em}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin:0 0 8px}
+.gen{display:flex;flex-wrap:wrap;gap:4px}
+.gen button{border:1px solid #ffffff55;background:none;color:#fff;font:600 14px Inter,system-ui,sans-serif;min-height:44px;padding:0 15px;border-radius:22px;cursor:pointer}
+.gen button[aria-pressed=true]{background:#fff;color:#5e1220;border-color:#fff}
+#cerca{width:min(100%,290px);min-height:44px;border:1px solid #ffffff55;border-radius:22px;background:#0000002e;color:#fff;font:16px Inter,system-ui,sans-serif;padding:0 18px}
+#cerca::placeholder{color:#ffffffc4}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#g{display:block;width:100%;touch-action:pan-y;cursor:pointer}
+#g text{font:13px Inter,system-ui,sans-serif;fill:#fff}#g .sz{font-weight:600;font-size:15px}
+#g circle{transition:cx .7s cubic-bezier(.3,.7,.2,1),cy .7s cubic-bezier(.3,.7,.2,1),opacity .3s}
+.pct{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;margin-top:6px}
+.pct b{display:block;font:600 clamp(24px,4vw,40px)/1.1 Fraunces,Georgia,serif}.pct .on b{color:var(--acc)}.pct span{font-size:14px}
+#tip{position:fixed;pointer-events:none;background:#fff;color:#1a1416;font-size:14px;line-height:1.35;padding:7px 11px;border-radius:7px;max-width:240px;box-shadow:0 3px 14px #0005;z-index:5}
+#brano{padding:26px 0;border-bottom:1px solid var(--line)}
+#brano h2{margin-bottom:.15em}#brano p{margin:0 0 12px;max-width:46em}.mu{color:var(--mute)}
+.st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#ecebe6;color:#262626;border-radius:8px;overflow:hidden}
+.bt{display:flex;border-inline-end:1px solid #cfcdc5;padding:8px 0}.bt:last-child{border:0}
+.bt button{border:0;background:none;color:inherit;font:600 17px Inter,system-ui,sans-serif;padding:6px 0;min-height:60px;cursor:pointer;border-radius:6px;white-space:nowrap}
+.bt button.pk{background:#fff;box-shadow:inset 0 0 0 2px #E24B4A}.bt button.son{background:#ffe9b0}
+.aw{display:block;position:relative;height:20px;margin:6px 5px 0}.aw::before{content:'';position:absolute;inset:4px 0;background:var(--c);border-radius:6px}
+.aw.a::before{border-radius:0;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%)}
+.aw.t::before{left:19px}.aw.t::after{content:'';position:absolute;left:0;top:0;width:20px;height:20px;box-sizing:border-box;border-radius:50%;border:3px solid var(--c);background:radial-gradient(circle,var(--c) 2.6px,#fff 3.2px)}
+.nb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));font-size:13px;color:var(--mute);margin:4px 0 14px}.nb span{padding-inline-start:6px}
+.az{display:flex;flex-wrap:wrap;gap:10px}
+.az button{min-height:44px;padding:0 20px;border-radius:22px;border:1px solid var(--line);background:none;color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer}.az .p{background:var(--band);color:#fff;border-color:var(--band)}
+section{padding:40px 0;border-bottom:1px solid var(--line)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:36px}
+.r{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3em;gap:12px;align-items:center;margin:12px 0;font-size:15px;line-height:1.3}
+.r div{height:18px;position:relative}.r i{display:block;height:100%;background:var(--bar);border-radius:0 4px 4px 0}
+.r div::after{content:'';position:absolute;left:41.67%;top:-7px;bottom:-7px;border-inline-start:2px dashed var(--ink)}
+.r b{text-align:end;font-variant-numeric:tabular-nums}
+ul{padding-inline-start:1.1em;margin:0}li{margin:0 0 10px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+table{border-collapse:collapse;width:100%;max-width:760px;font-variant-numeric:tabular-nums}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:end}td:first-child,th:first-child{text-align:start}
+@media(max-width:600px){.w{padding:0 14px}.r{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 2.8em}.bt button{font-size:13px}table{font-size:13px}.gen button{padding:0 12px}#cerca{width:100%}}
+@media(prefers-reduced-motion:reduce){#g circle{transition:none}}
+[hidden]{display:none!important}
+summary{list-style:none}summary::-webkit-details-marker{display:none}summary::before{content:'';flex:none;display:inline-block;width:7px;height:7px;margin:0 11px 2px 2px;border:solid currentColor;border-width:0 1.8px 1.8px 0;rotate:-45deg;transition:rotate .2s}details[open]>summary::before{rotate:45deg}</style></head><body>
+<header><div class="w">
+<h1>Quasi metà delle cime sta nel bridge</h1>
+<p id="frase"></p>
+<div class="ctl"><div class="gen" role="group" aria-label="Stile"></div>
+<input id="cerca" list="tit" type="search" placeholder="Cerca un brano" aria-label="Cerca un brano" autocomplete="off"><datalist id="tit"></datalist></div>
+<svg id="g" role="img" aria-label="Attivazione media battuta per battuta nella forma AABA e, sotto, un puntino per la cima di ogni brano"></svg>
+<div class="pct"></div>
+</div></header>
+<div id="brano" aria-live="polite"><div class="w"></div></div>
+<section><div class="w two"><div>
+<h2>Il bridge resta primo, ma la sorpresa pesa</h2>
+<p>Quante cime cadono nel bridge se si cambia il modo di misurare. Il tratteggio è il 25%: quello che toccherebbe a ogni sezione se le cime cadessero a caso.</p>
+<div id="var"></div></div><div>
+<h2>Come leggerla</h2>
+<ul><li>È una <b>stima del modello</b>, tarato sugli ascolti di Laura a tempo medium. Non è un'emozione misurata negli ascoltatori.</li>
+<li>Il modello non conosce il tempo del brano: le differenze tra ballad, swing e up tempo vengono solo dagli accordi.</li>
+<li>L'ultima A è bassa anche perché il modello si abitua a ciò che ha già sentito. Senza abitudine le sue cime passano dal 9 al 16%.</li>
+<li>La prima battuta è sempre bassa: il primo accordo parte da 1 per costruzione.</li>
+<li>Le sezioni di lunghezza diversa da 8 battute sono riportate alla stessa larghezza: il bridge di The Girl From Ipanema, per esempio, ne ha 16.</li></ul></div></div></section>
+<section><div class="w"><details><summary>Numeri per stile</summary><div id="tab"></div></details>
+<details><summary>Quali brani ci sono</summary><p style="max-width:46em">531 dei 1.382 standard jazz del repertorio. 509 hanno le sezioni segnate A A B A nella fonte; altri 22 le hanno segnate in modo diverso, ma prima, seconda e quarta parte hanno quasi gli stessi accordi. Ne ho tolti 11 segnati AABA in cui le A sono troppo diverse tra loro, oppure il bridge è quasi uguale alla A. Introduzioni e code non contano. Mancano brani come Caravan e Cherokee, perché nella fonte non è scritta l'ultima A. Valzer (10 brani) e altri stili (6) sono troppo pochi per una montagna propria e compaiono solo in Tutti.</p></details></div></section>
+<div id="tip" hidden></div>
+<script>{
+const S={"n":531,"varianti":{"pieno":[25.0,18.1,48.0,8.9],"locale":[24.6,19.0,47.4,8.9],"senza abitudine":[14.2,20.7,48.9,16.2],"senza sorpresa":[22.4,22.0,34.4,21.2]},"gruppi":{"tutti":{"n":531,"sez":[25.0,18.1,48.0,8.9],"batt":[0.4,1.8,3.9,3.9,4.0,3.9,3.5,3.7,2.3,3.6,0.7,0.4,0.3,0.3,1.1,9.4,10.6,6.6,4.6,3.8,6.0,4.6,5.0,6.7,2.2,1.6,0.4,0.2,0.7,1.3,1.0,1.5],"media":[1.283,2.03,2.062,2.179,2.11,2.19,2.094,2.132,1.957,2.049,1.739,1.692,1.486,1.618,1.687,2.011,2.579,2.616,2.268,2.279,2.365,2.446,2.321,2.512,2.018,1.764,1.585,1.626,1.484,1.654,1.643,1.713],"varie":89,"senza":[22.4,22.0,34.4,21.2],"locale":[24.6,19.0,47.4,8.9]},"ballad":{"n":143,"sez":[28.2,19.8,44.1,7.9],"batt":[1.0,1.0,4.5,5.8,2.1,4.9,3.5,5.2,1.6,5.1,0.0,0.7,0.2,0.2,1.0,10.8,6.9,3.7,5.6,3.0,5.6,4.1,6.5,8.6,1.0,0.2,0.0,0.0,1.0,0.7,1.0,3.8],"media":[1.334,2.208,2.179,2.218,2.128,2.226,2.176,2.252,2.001,2.186,1.834,1.74,1.529,1.631,1.696,2.276,2.484,2.581,2.283,2.284,2.289,2.382,2.381,2.571,2.039,1.736,1.57,1.596,1.478,1.624,1.625,1.805],"varie":26,"senza":[22.5,20.8,35.4,21.2],"locale":[28.9,19.2,44.3,7.6]},"swing":{"n":286,"sez":[22.5,17.1,51.2,9.1],"batt":[0.0,2.8,4.5,2.7,2.6,3.1,3.6,3.1,1.7,2.4,1.2,0.0,0.3,0.1,1.2,10.0,11.5,7.6,4.7,4.4,7.3,5.7,4.5,5.4,2.7,2.1,0.0,0.2,0.8,1.7,1.0,0.5],"media":[1.278,1.982,2.061,2.19,2.121,2.157,2.067,2.136,1.921,1.988,1.691,1.64,1.452,1.569,1.695,2.002,2.614,2.598,2.257,2.304,2.422,2.505,2.337,2.502,1.983,1.751,1.573,1.605,1.485,1.661,1.656,1.714],"varie":41,"senza":[22.2,23.3,32.8,21.7],"locale":[22.1,19.1,49.4,9.3]},"veloce":{"n":56,"sez":[33.6,18.2,40.2,8.0],"batt":[0.9,0.0,0.0,3.6,17.6,3.6,5.4,2.7,4.8,5.4,0.0,1.8,0.0,0.0,1.8,4.5,13.1,7.1,0.6,2.7,3.6,2.7,3.3,7.1,0.0,3.6,1.8,0.9,0.0,0.0,0.0,1.8],"media":[1.284,1.885,1.816,2.053,2.033,2.183,1.98,1.859,1.932,1.994,1.681,1.769,1.51,1.707,1.623,1.546,2.618,2.69,2.195,2.147,2.261,2.318,2.173,2.329,1.959,1.787,1.613,1.736,1.471,1.655,1.517,1.432],"varie":14,"senza":[22.4,19.4,37.0,21.2],"locale":[32.7,16.7,42.6,8.0]},"bossa":{"n":30,"sez":[13.3,16.7,55.0,15.0],"batt":[0.0,0.0,0.0,1.7,0.0,6.7,0.0,5.0,3.3,3.3,0.0,0.0,0.0,3.3,0.0,6.7,16.7,10.0,6.7,1.7,3.3,3.3,6.7,6.7,5.0,0.0,3.3,0.0,0.0,3.3,3.3,0.0],"media":[1.153,1.938,2.017,2.025,2.035,2.293,2.12,2.019,1.868,1.868,1.723,1.629,1.531,1.785,1.666,1.769,2.796,2.841,2.343,2.251,2.393,2.489,2.309,2.791,2.343,1.926,1.704,1.603,1.519,1.704,1.691,1.715],"varie":4,"senza":[26.1,18.3,38.9,16.8],"locale":[12.8,16.7,56.1,14.4]}}},EN=new URLSearchParams(location.search).get('lang')=='en',T=(it,en)=>EN?en:it,NM={tutti:T('Tutti','All'),ballad:'Ballad',swing:'Swing',veloce:'Up tempo',bossa:T('Bossa e latin','Bossa and Latin')},SEZ=T(['prima A','seconda A','bridge','ultima A'],['first A','second A','bridge','last A']);
+const $=q=>document.querySelector(q),NS='http://www.w3.org/2000/svg',esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),
+bel=c=>esc(c).replace(/([A-G])b/g,'$1♭').replace(/([A-G])#/g,'$1♯').replace(/b(?=5|9|13|6)/g,'♭').replace(/#(?=5|9|11)/g,'♯').replace(/o7/,'°7'),
+num=x=>EN?x.toFixed(1):x.toFixed(1).replace('.',','),pc=x=>Math.round(x)+'%',calmo=matchMedia('(prefers-reduced-motion:reduce)');
+let D=[],P=[],g='tutti',sel=-1,W=0,cur=null,anim=0,hov=null;
+const svg=$('#g'),el=(t,a,p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.append(e);return e};
+const pos=(d,i)=>d.e[i][1]*8+d.e[i][2]/d.n[d.e[i][1]]*8,bat=(d,i)=>Math.floor(d.e[i][2]+1e-6)+1,posto=(n,s)=>EN?'bar '+n+' of the '+SEZ[s]:'battuta '+n+(s==2?' del ':' della ')+SEZ[s],dove=(d,i)=>posto(bat(d,i),d.e[i][1]);
+// profilo di un brano campionato a 8 punti per battuta
+const prof=d=>{const o=[];let k=0;for(let j=0;j<256;j++){const x=(j+.5)/8;while(k+1<d.e.length&&pos(d,k+1)<=x)k++;o.push(d.e[k][3])}return o};
+const target=()=>{const d=D[sel],s=d?prof(d):Array(256).fill(1);return{m:S.gruppi[g].media.slice(),s,o:d?1:0,y:d?Math.max(3,Math.ceil(Math.max(...s))):3}};
+const HM=()=>W<600?210:300,TOP=62;
+function linea(m,x,y){const p=m.map((v,i)=>[x(i+.5),y(v)]);let d=`M${x(0)} ${p[0][1]}L${p[0]}`;for(let i=0;i<p.length-1;i++){const h=(p[i+1][0]-p[i][0])/2;d+=`C${p[i][0]+h} ${p[i][1]} ${p[i+1][0]-h} ${p[i+1][1]} ${p[i+1]}`}return d+`L${x(32)} ${p[31][1]}`}
+const L={};
+function monta(){svg.replaceChildren();const x=b=>b/32*W;
+ L.sf=el('rect',{x:x(16),width:W/4,y:0,height:10,fill:'#fff','fill-opacity':.09});
+ L.gr=el('g',{});L.m=el('path',{fill:'#f3c9c4','fill-opacity':.5});L.ml=el('path',{fill:'none',stroke:'#fbe3df','stroke-width':2});
+ L.s=el('path',{fill:'#ffd166','fill-opacity':.3});L.sl=el('path',{fill:'none',stroke:'#ffd166','stroke-width':2,'stroke-linejoin':'round'});
+ ['A','A','B · bridge','A'].forEach((t,i)=>{el('text',{x:x(i*8+4),y:18,'text-anchor':'middle',class:'sz'}).textContent=t});
+ for(const b of[8,16,24])el('line',{x1:x(b),x2:x(b),y1:0,y2:TOP+HM(),stroke:'#fff','stroke-opacity':.3,class:'sep'});
+ L.f=el('g',{});L.d=el('g',{});L.nt=el('text',{x:0,y:0});L.nt.textContent=W<600?T('Un puntino, un brano. Vuoto: altra cima quasi pari','One dot, one tune. Hollow: another near-equal peak'):T('Ogni puntino è la cima di un brano: toccalo per aprirlo. Vuoto: un’altra cima quasi pari dello stesso brano','Each dot is the peak of a tune: tap it to open the tune. Hollow: another near-equal peak in the same tune');
+ L.c=P.map(p=>el('circle',{r:2.5,fill:'#fff'},L.d));disponi();disegna(cur=target())}
+function disegna(c){const x=b=>b/32*W,b0=TOP+HM(),y=v=>b0-(v-1)/(c.y-1)*HM(),m=linea(c.m,x,y);
+ L.m.setAttribute('d',m+`V${b0}H0Z`);L.ml.setAttribute('d',m);
+ let s='M0 '+y(c.s[0]);for(let j=0;j<256;j++)s+=`V${y(c.s[j]).toFixed(1)}H${x((j+1)/8).toFixed(1)}`;
+ L.s.setAttribute('d',s+`V${b0}H0Z`);L.sl.setAttribute('d',s);L.s.setAttribute('opacity',c.o);L.sl.setAttribute('opacity',c.o);
+ L.gr.replaceChildren();for(let v=2;v<=c.y+.01;v+=c.y>4.5?2:1){el('line',{x1:0,x2:W,y1:y(v),y2:y(v),stroke:'#fff','stroke-opacity':.18},L.gr);el('text',{x:2,y:y(v)-4},L.gr).textContent=v+(v==2?T(' su 7',' of 7'):'')}
+ L.f.replaceChildren();
+ const band=(bx,v,t,main)=>{const X=x(bx),Y=y(v),fine=X>W*.62;el('line',{x1:X,x2:X,y1:Y,y2:Y-26,stroke:'#fff','stroke-width':2},L.f);el('path',{d:`M${X} ${Y-26}l${fine?-14:14} 5l${fine?14:-14} 5z`,fill:main?'#ffd166':'#fff'},L.f);if(t){const e=el('text',{x:X,y:Y-33,'text-anchor':X<W*.15?'start':X>W*.85?'end':'middle',style:'font-weight:600;paint-order:stroke;stroke:#5e1220;stroke-width:4px;stroke-linejoin:round'},L.f);e.textContent=t}};
+ const d=D[sel];if(d)d.p.forEach((i,k)=>band(pos(d,i)+.12,d.e[i][3],k?'':new DOMParser().parseFromString(bel(d.e[i][0]),'text/html').body.textContent+(W<600?'':', '+dove(d,i)),!k));
+ else{const k=c.m.indexOf(Math.max(...c.m));band(k+.5,c.m[k],T('cima media','average peak')+(W<600?'':', '+posto(k%8+1,k>>3)))}}
+function vai(){const a=cur,b=target();cancelAnimationFrame(anim);if(!b.o)b.s=a.s;if(!a.o)a.s=b.s;if(calmo.matches)return disegna(cur=b);const t0=performance.now(),mx=(p,q,k)=>p+(q-p)*k;
+ const f=t=>{let k=Math.min(1,(t-t0)/650);k=1-(1-k)**3;cur={m:b.m.map((v,i)=>mx(a.m[i],v,k)),s:b.s.map((v,i)=>mx(a.s[i],v,k)),o:mx(a.o,b.o,k),y:mx(a.y,b.y,k)};disegna(cur);if(k<1)anim=requestAnimationFrame(f)};anim=requestAnimationFrame(f)}
+function disponi(){const cw=W/32,n=Array(32).fill(0),conta=f=>{const m=Array(32).fill(0);P.forEach(p=>f(p)&&m[p.b]++);return Math.max(...m)},tutti=conta(()=>1),qui=conta(p=>g=='tutti'||D[p.d].g==g);let per=Math.max(2,Math.floor(cw/8)),st=Math.min(8,cw/per);const alt=Math.ceil(tutti/per)*st;
+ for(let k=1;k<per;k++){const t=Math.min(13,cw/k);if(Math.ceil(qui/k)*t<=alt){per=k;st=t;break}}
+ const y0=TOP+HM()+34+alt;
+ P.forEach((p,i)=>{const ok=g=='tutti'||D[p.d].g==g,c=L.c[i];if(ok){const k=n[p.b]++;p.x=p.b*cw+cw/2+(k%per-(per-1)/2)*st;p.y=y0-Math.floor(k/per)*st}p.ok=ok;
+  c.setAttribute('cx',p.x??p.b*cw+cw/2);c.setAttribute('cy',ok?p.y:y0+10);c.setAttribute('opacity',ok?1:0);const s=p.d==sel;c.setAttribute('r',s?Math.max(5.5,st*.5):Math.min(5,st*.38));c.setAttribute('fill',s?'#ffd166':p.k?'none':'#fbe3df');c.setAttribute('stroke',s?'#5e1220':p.k?'#fbe3df':'none');c.setAttribute('stroke-width',s?1.5:1);if(s)L.d.append(c)});
+ L.nt.setAttribute('y',TOP+HM()+20);const H=y0+12;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';L.sf.setAttribute('height',H)}
+function testi(){const q=S.gruppi[g],mx=Math.max(...q.sez);
+ $('#frase').textContent=EN?(g=='tutti'?'Average activation of ':NM[g]+', average activation of ')+q.n+' jazz standards in AABA form. '+pc(q.sez[2])+' of the peaks fall in the bridge, often right at its doorway: '+pc(q.batt[15]+q.batt[16])+' lie between the last bar of the second A and the first bar of the bridge.'+(g=='bossa'?' These are few tunes, so take it only as a hint.':'')
+  :(g=='tutti'?'Attivazione media di ':NM[g]+', attivazione media di ')+q.n+' standard jazz di forma AABA. '+pc(q.sez[2])+' delle cime cade nel bridge, spesso proprio sulla porta: '+pc(q.batt[15]+q.batt[16])+' sta tra l’ultima battuta della seconda A e la prima del bridge.'+(g=='bossa'?' Sono pochi brani: è solo un’indicazione.':'');
+ $('.pct').innerHTML=q.sez.map((v,i)=>`<div class="${v==mx?'on':''}"><b>${pc(v)}</b><span>${SEZ[i]}</span></div>`).join('');
+ document.querySelectorAll('.gen button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g==g))}
+// audio: accordo ripreso a ogni battuta, rilascio graduale, mai sovrapposto al successivo
+let ac=null,voci=[],timer=[];
+const PCN={C:0,D:2,E:4,F:5,G:7,A:9,B:11},rad=c=>{const m=c.match(/^([A-G])([b#]?)([^/]*)(?:\/([A-G])([b#]?))?/),f=(a,b)=>(PCN[a]+(b=='b'?-1:b=='#'?1:0)+12)%12;return{r:f(m[1],m[2]),q:m[3],b:m[4]?f(m[4],m[5]):f(m[1],m[2])}};
+const tipo=q=>/^m7b5/.test(q)?'hd':/^o/.test(q)?'dim':/^maj/.test(q)||q==''||/^(6|add)/.test(q)?'M':/^m(?!aj)/.test(q)?'m':/^aug/.test(q)?'aug':'dom';
+function note(c){const{r,q,b}=rad(c),t=tipo(q),iv=[/sus/.test(q)?5:t=='M'||t=='dom'||t=='aug'?4:3];
+ iv.push(/b5|^o/.test(q)?6:/#5|^aug|b13|alt/.test(q)?8:7);
+ if(t=='dim')iv.push(9);else if(/maj|Maj/.test(q))iv.push(11);else if(/6/.test(q)&&!/b6/.test(q))iv.push(9);else if(/7|9|11|13|alt/.test(q)&&!/add/.test(q))iv.push(10);
+ if(/b9|alt/.test(q))iv.push(1);else if(/#9/.test(q))iv.push(3);else if(/9/.test(q))iv.push(2);
+ if(/#11/.test(q))iv.push(6);if(/13/.test(q)&&!/b13/.test(q))iv.push(9);
+ return[36+(b+12-4)%12+4,...[...new Set(iv)].map(i=>{let n=(r+i)%12+48;return n<53?n+12:n})]}
+function suona(c,t,d){for(const n of note(c)){const o=ac.createOscillator(),v=ac.createGain(),basso=n<52;o.type='triangle';o.frequency.value=440*2**((n-69)/12);const p=basso?.2:.085,N=24,cu=new Float32Array(N);for(let i=0;i<N;i++)cu[i]=p*.7*Math.cos(i/(N-1)*Math.PI/2)**2;
+ const rel=Math.min(1.2,d/2);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(p,t+.015);v.gain.linearRampToValueAtTime(p*.7,t+d-rel);v.gain.setValueCurveAtTime(cu,t+d-rel+.001,rel-.01);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+d);voci.push(o)}}
+function zitto(){voci.forEach(o=>{try{o.stop()}catch(e){}});voci=[];timer.forEach(clearTimeout);timer=[];document.querySelectorAll('.son').forEach(b=>b.classList.remove('son'));const b=$('#asc');if(b)b.textContent=T('Ascolta la cima','Hear the peak')}
+function ctx(){ac??=new(self.AudioContext||self.webkitAudioContext)();ac.resume();zitto();parent.postMessage({nsPiccoSuona:1},'*')}
+const NSA={S:'#ec9a86',D:'#b3261e',T:'#2f7d5b',O:'#8d8a83'};
+function finestra(d){const off=[0];d.n.forEach(n=>off.push(off.at(-1)+n));const at=i=>off[d.e[i][1]]+d.e[i][2],pk=Math.floor(at(d.p[0])+1e-6),from=Math.max(0,Math.min(off[4]-4,pk-2)),o=[];
+ for(let b=from;b<from+4;b++)for(let i=0;i<d.e.length;i++){const a=at(i),z=i+1<d.e.length?at(i+1):off[4];if(z>b+1e-6&&a<b+1-1e-6)o.push({i,b:b-from,a:Math.max(a,b)-from,l:Math.min(z,b+1)-Math.max(a,b)})}
+ return{o,from,sz:k=>{let s=3;while(off[s]>k)s--;return[s,k-off[s]+1]}}}
+function funz(d,i){const a=rad(d.e[i][0]),t=tipo(a.q),nx=d.e.slice(i+1).find(e=>rad(e[0]).r!=a.r),pv=d.e.slice(0,i).reverse().find(e=>rad(e[0]).r!=a.r),giu=(x,y)=>[5,11].includes((rad(y[0]).r-rad(x[0]).r+12)%12);
+ if(t=='dom')return'D';if((t=='m'||t=='hd')&&nx&&tipo(rad(nx[0]).q)=='dom'&&giu(d.e[i],nx))return'S';if(pv&&tipo(rad(pv[0]).q)=='dom'&&giu(pv,d.e[i])&&(t=='M'||t=='m'))return'T';return'O'}
+function scheda(){const w=$('#brano .w'),d=D[sel];zitto();
+ if(!d){const n=['Misty','Body And Soul','Satin Doll','The Girl From Ipanema','A Night In Tunisia'].map(t=>D.findIndex(x=>x.t==t)).filter(i=>i>=0);w.innerHTML=`<h2>${T('Apri un brano','Open a tune')}</h2><p class="mu">${T('Tocca un puntino, cercalo per titolo, oppure parti da uno di questi: compare il suo profilo sopra quello medio.','Tap a dot, search by title, or start from one of these: its profile appears over the average one.')}</p><div class="az">${n.map(i=>`<button data-i="${i}">${esc(D[i].t)}</button>`).join('')}</div>`;return}
+ const i=d.p[0],F=finestra(d),me=S.gruppi[g].media[Math.min(31,Math.floor(pos(d,i)+1e-6))];
+ w.innerHTML=`<h2>${esc(d.t)}</h2><p class="mu">${esc(d.c)} · ${esc(d.r)} · ${T('scritto in ','written in ')+(d.m=='m'?T('La minore','A minor'):T('Do maggiore','C major'))}</p><p>${T('La cima è','The peak is')} <b>${bel(d.e[i][0])}</b>, ${dove(d,i)}${T(': attivazione ',': activation ')+num(d.e[i][3])+T(' su 7, contro ',' out of 7, against an average of ')+num(me)+T(' della media nello stesso punto.',' at the same point.')}${d.p.length>1?T(' Quasi alla pari: ',' Nearly equal: ')+d.p.slice(1).map(k=>bel(d.e[k][0])+', '+dove(d,k)).join('; ')+'.':''}</p>
+ <div class="st">${[0,1,2,3].map(b=>`<div class="bt">${F.o.filter(o=>o.b==b).map(o=>{const f=funz(d,o.i);return`<button style="flex:${o.l} 1 0" data-c="${o.i}" class="${o.i==i?'pk':''}">${bel(d.e[o.i][0])}<i class="aw ${f=='T'?'t':f=='O'?'':'a'}" style="--c:${NSA[f]}"></i></button>`}).join('')}</div>`).join('')}</div>
+ <div class="nb">${[0,1,2,3].map(b=>{const[s,k]=F.sz(F.from+b);return`<span>${SEZ[s]}, ${T('b.','bar')} ${k}</span>`}).join('')}</div>
+ <div class="az"><button class="p" id="asc">${T('Ascolta la cima','Hear the peak')}</button><button id="chi">${T('Torna a tutti i brani','Back to all tunes')}</button></div>`;
+ w._F=F}
+$('#brano').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i)return apri(+b.dataset.i);if(b.id=='chi')return apri(-1);const d=D[sel];
+ if(b.dataset.c){ctx();b.classList.add('son');timer.push(setTimeout(()=>b.classList.remove('son'),1600));return suona(d.e[b.dataset.c][0],ac.currentTime+.03,1.7)}
+ if(b.id=='asc'){if(b.textContent==T('Ferma','Stop'))return zitto();ctx();b.textContent=T('Ferma','Stop');const F=$('#brano .w')._F,bs=d.q*.6,t0=ac.currentTime+.08,bt=[...document.querySelectorAll('.bt button')];F.o.forEach((o,k)=>{suona(d.e[o.i][0],t0+o.a*bs,o.l*bs);timer.push(setTimeout(()=>bt.forEach((x,j)=>x.classList.toggle('son',j==k)),o.a*bs*1000+80))});timer.push(setTimeout(zitto,4*bs*1000+200))}};
+function apri(i){sel=i;if(i>=0&&g!='tutti'&&D[i].g!=g){g='tutti';testi()}$('#cerca').value=i>=0?D[i].t:'';disponi();vai();scheda()}
+$('.gen').innerHTML=Object.keys(NM).map(k=>`<button data-g="${k}">${NM[k]}</button>`).join('');
+$('.gen').onclick=e=>{const b=e.target.closest('button');if(!b)return;g=b.dataset.g;if(sel>=0&&g!='tutti'&&D[sel].g!=g){sel=-1;$('#cerca').value=''}testi();disponi();vai();scheda()};
+const vicino=e=>{const r=svg.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let b=null,m=22**2;if(y<TOP+HM()+22)return null;for(const p of P)if(p.ok){const q=(p.x-x)**2+(p.y-y)**2;if(q<m){m=q;b=p}}return b};
+svg.onpointermove=e=>{const p=vicino(e),t=$('#tip');t.hidden=!p||e.pointerType=='touch';if(p){const d=D[p.d];t.innerHTML=`<b>${esc(d.t)}</b><br>${bel(d.e[p.i][0])}, ${dove(d,p.i)}`;t.style.left=Math.min(innerWidth-250,e.clientX+14)+'px';t.style.top=e.clientY-58+'px'}};
+svg.onpointerleave=()=>$('#tip').hidden=true;svg.onclick=e=>{const p=vicino(e);if(p){$('#tip').hidden=true;apri(p.d==sel?-1:p.d)}};
+$('#cerca').oninput=e=>{const v=e.target.value.trim().toLowerCase(),i=D.findIndex(d=>d.t.toLowerCase()==v);if(i>=0)apri(i);else if(!v&&sel>=0)apri(-1)};
+$('#cerca').onkeydown=e=>{if(e.key=='Enter'){const v=e.target.value.trim().toLowerCase(),i=v?D.findIndex(d=>d.t.toLowerCase().includes(v)):-1;if(i>=0)apri(i)}};
+$('#var').innerHTML=[['pieno',T('Modello completo','Full model')],['locale',T('Sorpresa rispetto alla tonalità del momento','Surprise relative to the key of the moment')],['senza abitudine',T('Senza abitudine alla ripetizione','Without getting used to repetition')],['senza sorpresa',T('Senza sorpresa','Without surprise')]].map(([k,t])=>`<div class="r"><span>${t}</span><div><i style="width:${S.varianti[k][2]/60*100}%"></i></div><b>${pc(S.varianti[k][2])}</b></div>`).join('');
+$('#tab').innerHTML='<table><tr>'+T(['Stile','Brani','1ª A','2ª A','Bridge','Ultima A'],['Style','Tunes','1st A','2nd A','Bridge','Last A']).map(t=>`<th>${t}</th>`).join('')+'</tr>'+Object.keys(NM).map(k=>`<tr><td>${NM[k]}</td><td>${S.gruppi[k].n}</td>${S.gruppi[k].sez.map(v=>`<td>${pc(v)}</td>`).join('')}</tr>`).join('')+'</table><p class="mu">'+T('Quote delle cime per sezione. Se un brano ha più cime quasi pari, il suo peso è diviso tra loro.','Share of peaks per section. If a tune has several near-equal peaks, its weight is split among them.')+'</p>';
+if(EN){document.documentElement.lang='en';document.title='The peak in AABA tunes';const X=["Almost half of the peaks fall in the bridge", "The bridge stays first, but surprise matters", "How to read it", "How many peaks fall in the bridge when the way of measuring changes. The dashed line is 25%: what each section would get if peaks fell at random.", "This is a <b>model estimate, not a measured emotion</b>. The model was tuned on Laura’s listening at medium tempo.", "The model does not know the tempo of the tune: the differences between ballad, swing and up tempo come only from the chords.", "The last A is low partly because the model gets used to what it has already heard. Without that effect, its share of peaks goes from 9 to 16%.", "The first bar is always low: the first chord starts from 1 by construction.", "Sections that are not 8 bars long are scaled to the same width: the bridge of The Girl From Ipanema, for example, has 16 bars.", "Figures by style", "Which tunes are included", "531 of the 1,382 jazz standards in the repertoire. In the source, 509 have their sections marked A A B A; another 22 are marked differently, but their first, second and fourth parts have almost the same chords. I left out 11 marked AABA whose A sections differ too much from each other, or whose bridge is almost the same as the A. Intros and codas do not count. Tunes such as Caravan and Cherokee are missing because the source does not write out the last A. Waltzes (10 tunes) and other styles (6) are too few for a mountain of their own and appear only under All."];
+ // stesso ordine dei testi fissi nell'HTML: titolo, due titoletti, paragrafo, cinque note, due voci apribili, nota sui brani
+ [$('header h1'),...document.querySelectorAll('section h2'),$('section p'),...document.querySelectorAll('section li,section summary'),$('details p[style]')].forEach((e,i)=>e.innerHTML=X[i]);
+ $('#cerca').placeholder='Search for a tune';$('#cerca').setAttribute('aria-label','Search for a tune');$('.gen').setAttribute('aria-label','Style');svg.setAttribute('aria-label','Average activation bar by bar in the AABA form and, below, one dot for the peak of each tune')}
+testi();
+const start=async s=>{try{D=await(await fetch('brani-aaba.json')).json()}catch(e){$('#brano .w').textContent=T('I brani non si sono caricati: ricarica la pagina.','The tunes did not load: reload the page.');return}
+ D.forEach((d,j)=>d.p.forEach((i,k)=>P.push({d:j,i,k,b:Math.min(31,Math.floor(pos(d,i)+1e-6))})));$('#tit').innerHTML=D.map(d=>`<option value="${esc(d.t)}">`).join('');
+ if(s?.g in NM)g=s.g;if(s?.t)sel=D.findIndex(d=>d.t==s.t);if(sel>=0)$('#cerca').value=D[sel].t;testi();scheda();
+ const ro=new ResizeObserver(()=>{const w=svg.clientWidth;if(w&&w!=W){W=w;cancelAnimationFrame(anim);monta()}});ro.observe(svg)};
+window.claude?.hot?.snapshot?.(()=>({g,t:D[sel]?.t}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+if(parent!==window){const alt=()=>parent.postMessage({nsPiccoH:Math.ceil(document.body.getBoundingClientRect().height)},'*');new ResizeObserver(alt).observe(document.body);addEventListener('load',alt);alt();addEventListener('message',e=>{if(e.source===parent&&e.data&&e.data.nsZitto)zitto()})}
+</script></body></html>
