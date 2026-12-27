@@ -277,8 +277,8 @@ svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
 #keysb{min-height:34px;padding:0 10px;font-size:18px}
 .card .hd .fb{margin:0 0 0 auto;padding:0;border:0}.card .hd .sent{flex-basis:100%;order:5}.excapi{font-size:12px;color:var(--mute);align-self:center}
 details.cfam>summary{list-style:none;cursor:pointer}details.cfam>summary::-webkit-details-marker{display:none}details.cfam>summary h4::before{content:'▸ ';color:var(--mute)}details.cfam[open]>summary h4::before{content:'▾ '}details.cfam>summary h4{display:inline}
-#tinfo .tiS{font-size:19px}#tinfo.ticard{position:relative;background:#fffdf8;border:1px solid #e3ddd0;border-left:7px solid #8d8a83;border-radius:4px 12px 12px 4px;box-shadow:0 2px 0 #ece6d8,0 4px 0 #f4efe4;padding:10px 14px 12px;color:var(--ink);font-size:14.5px;line-height:1.55}#tinfo.ticard[data-f=T]{border-left-color:#2f7d5b}#tinfo.ticard[data-f=S]{border-left-color:#ec9a86}#tinfo.ticard[data-f=D]{border-left-color:#b3261e}
-#tinfo .tihead{display:flex;align-items:baseline;gap:10px;margin-bottom:4px;padding-bottom:4px;border-bottom:1px dashed #e3ddd0}#tinfo .tifn{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:#8d8a83}#tinfo[data-f=T] .tifn{color:#2f7d5b}#tinfo[data-f=S] .tifn{color:#c8644c}#tinfo[data-f=D] .tifn{color:#b3261e}#tinfo .tibar{margin-left:auto;font-size:12px;color:var(--mute);background:#f1ece1;border-radius:6px;padding:1px 8px}#tinfo .timute{color:var(--mute);font-size:12.5px}
+#tinfo .tiS{font-size:19px}#tinfo.ticard{position:relative;background:#fffdf8;border:1px solid #e3ddd0;border-left:7px solid #8d8a83;border-radius:4px 12px 12px 4px;box-shadow:0 2px 0 #ece6d8,0 4px 0 #f4efe4;padding:10px 14px 12px;color:var(--ink);font-size:14.5px;line-height:1.55}#tinfo.ticard[data-f=T]{border-left-color:var(--fc)}#tinfo.ticard[data-f=S]{border-left-color:var(--fs)}#tinfo.ticard[data-f=D]{border-left-color:var(--fd)}
+#tinfo .tihead{display:flex;align-items:baseline;gap:10px;margin-bottom:4px;padding-bottom:4px;border-bottom:1px dashed #e3ddd0}#tinfo .tifn{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:#8d8a83}#tinfo[data-f=T] .tifn{color:var(--fct)}#tinfo[data-f=S] .tifn{color:var(--fst)}#tinfo[data-f=D] .tifn{color:var(--fdt)}#tinfo .tibar{margin-left:auto;font-size:12px;color:var(--mute);background:#f1ece1;border-radius:6px;padding:1px 8px}#tinfo .timute{color:var(--mute);font-size:12.5px}
 #tinfo.tiflip{animation:tiflip .22s ease-out}@keyframes tiflip{from{opacity:.35;transform:translateX(10px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){#tinfo.tiflip{animation:none}}#tinfo .tiev{color:#b3261e;font-weight:600}
 .xinfo{cursor:help;color:var(--mute);font-size:16px}
 .tb:has(.tc:nth-of-type(3)) .tch .s{font-size:14px}.tb:has(.tc:nth-of-type(3)) .tch .n.tn-berklee{font-size:11px}
@@ -668,7 +668,7 @@ a.main.btnlink{display:inline-flex;align-items:center;padding:9px 16px;border-ra
 /* safety net: if the script does not start (old copy in the browser cache, upload still in progress), say so instead of showing empty buttons */
 window.addEventListener('load',()=>setTimeout(()=>{const b=document.getElementById('nav-learn');if(b&&!b.textContent.trim()){const d=document.createElement('div');d.style.cssText='margin:24px max(4vw,16px);padding:16px 18px;border:2px solid #c0392b;border-radius:12px;background:#fff;font:15px/1.5 Inter,system-ui,sans-serif';d.innerHTML='<b>La pagina non si è caricata del tutto.</b> Ricaricala forzando l’aggiornamento: <b>Cmd+Shift+R</b> (Mac) o <b>Ctrl+F5</b> (Windows). Se hai appena aggiornato il sito, attendi un paio di minuti.<br><b>The page did not finish loading.</b> Force a reload: <b>Cmd+Shift+R</b> / <b>Ctrl+F5</b>. If the site was just updated, wait a couple of minutes.';document.querySelector('header').after(d)}},2500));
 </script>
-<script src="config.js?v=2026122523"></script>
-<script src="app.js?v=2026122523"></script>
+<script src="config.js?v=2026-12-27"></script>
+<script src="app.js?v=2026-12-27"></script>
 </body>
 </html>
