@@ -284,5 +284,5 @@ function setGen(g){GEN=g;document.querySelectorAll('[data-gen]').forEach(b=>b.se
  sm();s2();setTempo(+$('tsl').value)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gen]');if(b)setGen(b.dataset.gen)});
 }
-</script><script>(function(){if(parent===window)return;const send=()=>parent.postMessage({nsStatH:Math.ceil(document.documentElement.scrollHeight)},'*');new ResizeObserver(send).observe(document.body);window.addEventListener('load',send);send()})();</script>
+</script><script>(function(){if(parent===window)return;const send=()=>parent.postMessage({nsStatH:Math.ceil(document.body.getBoundingClientRect().height)},'*');new ResizeObserver(send).observe(document.body);addEventListener('message',e=>{if(!e.data||!('nsSez' in e.data))return;const n=e.data.nsSez;[document.querySelector('body>header'),...document.querySelectorAll('body>section')].forEach((b,i)=>b&&(b.style.display=i==n?'':'none'))});window.addEventListener('load',send);send()})();</script>
 </body></html>
